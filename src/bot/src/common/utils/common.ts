@@ -22,6 +22,7 @@ function resetSessionStates(session: SessionData) {
     session.state.importingMessage = false;
     session.state.importingSchedule = false;
     session.import = { items: [] };
+    session.pendingText = null;
 }
 
 /**

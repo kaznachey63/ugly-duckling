@@ -20,6 +20,10 @@ export interface SessionData {
     import: {
         items: string[];
     };
+    pendingText: {
+        caption: string;
+        entities: any[];
+    } | null;
     state: {
         addingText: boolean;
         generatingText: boolean;

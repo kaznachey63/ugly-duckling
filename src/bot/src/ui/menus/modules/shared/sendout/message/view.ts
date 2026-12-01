@@ -100,7 +100,9 @@ function updateText(ctx: MyContext): Menu<InlineKeyboard> {
         ctx.t("modules.shared.sendout.view.message.view.text.update.path", { call: ctx.session.sendout.call, menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet") })
     ].join('\n\n');
 
-    const keyboard = new InlineKeyboard().text(ctx.t("utils.shared.buttons.back"), `mainMessage:${ctx.session.sendout.id}#${ctx.session.message.position}`);
+    const keyboard = new InlineKeyboard()
+        .url(ctx.t("utils.shared.buttons.instruction"), constants.link.instruction.text.update).row()
+        .text(ctx.t("utils.shared.buttons.back"), `mainMessage:${ctx.session.sendout.id}#${ctx.session.message.position}`);
     return { text: format.escapeMarkdown(text), keyboard }
 }
 

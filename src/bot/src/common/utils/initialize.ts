@@ -40,6 +40,7 @@ function createDefaultSession(): SessionData {
         import: {
             items: []
         },
+        pendingText: null,
         sendout: {
             call: "",
             contract_id: 0,

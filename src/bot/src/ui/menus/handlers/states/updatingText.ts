@@ -2,6 +2,7 @@ import type { MyContext } from '@shared/types/SessionData';
 import { InlineKeyboard } from "grammy";
 import type { Menu } from "@shared/types/Menu";
 import format from '@utils/formatting';
+import constants from '@common/constants';
 
 /**
  * Результат обновления текста
@@ -22,4 +23,26 @@ export default function updatingText(ctx: MyContext, result: boolean, validate: 
         else text.unshift(ctx.t("handlers.states.updatingText.error"));
     }
     return { text: format.escapeMarkdown(text.join('\n\n')), keyboard };
+};
+
+/**
+ * Подтверждение удаления медиа при обновлении текста на >1024
+ */
+function confirmMedia(ctx: MyContext, length: number): Menu<InlineKeyboard> {
+    const text = [
+        ctx.t("handlers.states.updatingText.confirmMedia.title", { length, max: constants.media.maxCharsCaption }),
+        ctx.t("handlers.states.updatingText.confirmMedia.path", { call: ctx.session.sendout.call, menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet") }),
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t("handlers.states.updatingText.confirmMedia.yes"), `confirmUpdateText:${ctx.session.sendout.id}-yes`).style("danger")
+        .text(ctx.t("handlers.states.updatingText.confirmMedia.no"), `confirmUpdateText:${ctx.session.sendout.id}-no`).row()
+    ;
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
+export default {
+    updatingText,
+    confirmMedia,
 };

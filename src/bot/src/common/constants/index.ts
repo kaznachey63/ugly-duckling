@@ -32,6 +32,7 @@ const link = {
                 giga: "https://telegra.ph/Dobavlenie-soobshcheniya-teksta-s-pomoshchyu-Nejroseti-06-03",
             },
             generate: "https://telegra.ph/placeholder-generate-text",
+            update: "https://telegra.ph/placeholder-update-text",
         },
         import: {
             message: "https://telegra.ph/placeholder-import-message",

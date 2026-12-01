@@ -32,7 +32,7 @@ function hand(ctx: MyContext): Menu<InlineKeyboard> {
 
     const keyboard = new InlineKeyboard()
         .url(ctx.t("utils.shared.buttons.instruction"), constants.link.instruction.time.add).row()
-        .text(ctx.t("utils.shared.buttons.back"), `mainSchedule:${ctx.session.sendout.id}`)
+        .text(ctx.t("utils.shared.buttons.back"), `createTime:${ctx.session.sendout.id}`)
     ;
     return { text: format.escapeMarkdown(text), keyboard }
 }
