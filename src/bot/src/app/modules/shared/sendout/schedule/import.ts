@@ -21,6 +21,7 @@ importComposer.callbackQuery(/^importSchedule:/, async (ctx: MyContext) => {
     }
 
     ctx.session.import = { items: [] };
+    common.resetSessionStates(ctx.session);
     ctx.session.state.importingSchedule = true;
 
     const menu = menuImport.main(ctx, 'schedule');

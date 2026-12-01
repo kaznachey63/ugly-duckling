@@ -17,6 +17,7 @@ importComposer.callbackQuery(/^importMessages:/, async (ctx: MyContext) => {
     }
 
     ctx.session.import = { items: [] };
+    common.resetSessionStates(ctx.session);
     ctx.session.state.importingMessage = true;
 
     const menu = menuImport.main(ctx, 'message');

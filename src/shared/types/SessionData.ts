@@ -22,21 +22,25 @@ export interface SessionData {
     };
     state: {
         addingText: boolean;
-        updatingText: boolean;
         generatingText: boolean;
-        addingMedia: boolean;
+        importingMessage: boolean;
+        updatingText: boolean;
         addingTime: boolean;
         updatingTime: boolean;
-        addingIdea: boolean;
-        addingUser: boolean;
-        passingAuthorization: boolean;
-        addingContract: boolean;
         updatingSendoutCall: boolean;
+        
+        addingUser: boolean;
         updatingUserName: boolean;
         updatingUserPhone: boolean;
-        importingMessage: boolean;
+        addingMedia: boolean;
+        addingIdea: boolean;
         importingSchedule: boolean;
+        addingContract: boolean;
+        
+        passingAuthorization: boolean;
 
+        
+        
     };
     server: {
         processType: ProcessType;

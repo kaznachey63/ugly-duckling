@@ -52,6 +52,7 @@ genereteComposer.callbackQuery(/^generateText:/, async (ctx: MyContext) => {
         return;
     }
     
+    common.resetSessionStates(ctx.session);
     ctx.session.state.generatingText = true;
     const menu = menuCreate.generate(ctx);
     

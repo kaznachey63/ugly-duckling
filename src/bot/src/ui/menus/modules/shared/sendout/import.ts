@@ -2,6 +2,7 @@ import type { MyContext } from '@shared/types/SessionData';
 import { InlineKeyboard } from 'grammy';
 import type { Menu } from '@shared/types/Menu';
 import format from '@utils/formatting';
+import constants from '@common/constants';
 import type { ImportErrorReason, ImportKind } from '@common/services/ImportService';
 
 function base(kind: ImportKind): string {
@@ -10,8 +11,14 @@ function base(kind: ImportKind): string {
 
 function backCallback(ctx: MyContext, kind: ImportKind): string {
     return kind === 'message'
-        ? `mainMessage:${ctx.session.sendout.id}`
-        : `mainSchedule:${ctx.session.sendout.id}`;
+        ? `mainCreateText:${ctx.session.sendout.id}`
+        : `createTime:${ctx.session.sendout.id}`;
+}
+
+function instructionUrl(kind: ImportKind): string {
+    return kind === 'message'
+        ? constants.link.instruction.import.message
+        : constants.link.instruction.import.schedule;
 }
 
 /**
@@ -27,6 +34,7 @@ function main(ctx: MyContext, kind: ImportKind): Menu<InlineKeyboard> {
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard()
+        .url(ctx.t("utils.shared.buttons.instruction"), instructionUrl(kind)).row()
         .text(ctx.t("utils.shared.buttons.back"), backCallback(ctx, kind));
 
     return { text: format.escapeMarkdown(text), keyboard };

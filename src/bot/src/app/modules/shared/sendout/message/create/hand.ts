@@ -11,6 +11,7 @@ handComposer.callbackQuery(/^handInputText:/, async (ctx: MyContext) => {
         return;
     }
     
+    common.resetSessionStates(ctx.session);
     ctx.session.state.addingText = true;
     const menu = menuCreate.hand(ctx);
 

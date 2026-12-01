@@ -31,6 +31,11 @@ const link = {
                 hand: "https://telegra.ph/Dobavlenie-soobshcheniya-teksta-vruchnuyu-06-03",
                 giga: "https://telegra.ph/Dobavlenie-soobshcheniya-teksta-s-pomoshchyu-Nejroseti-06-03",
             },
+            generate: "https://telegra.ph/placeholder-generate-text",
+        },
+        import: {
+            message: "https://telegra.ph/placeholder-import-message",
+            schedule: "https://telegra.ph/placeholder-import-time",
         },
     },
 }

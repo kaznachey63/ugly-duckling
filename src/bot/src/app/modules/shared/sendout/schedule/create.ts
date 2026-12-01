@@ -34,6 +34,7 @@ createComposer.callbackQuery(/^handTime:/, async (ctx: MyContext) => {
         return;
     }
     try {
+        common.resetSessionStates(ctx.session);
         ctx.session.state.addingTime = true;
         const menu = menuCreate.hand(ctx);
 
