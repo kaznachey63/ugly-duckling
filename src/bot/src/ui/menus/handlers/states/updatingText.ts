@@ -7,7 +7,7 @@ import constants from '@common/constants';
 /**
  * Результат обновления текста
  */
-export default function updatingText(ctx: MyContext, result: boolean, validate: boolean, reason?: string): Menu<InlineKeyboard> {
+function updatingText(ctx: MyContext, result: boolean, validate: boolean, reason?: string): Menu<InlineKeyboard> {
     const text = [
         ctx.t("handlers.states.updatingText.path", { call: ctx.session.sendout.call, menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet") })
     ];
