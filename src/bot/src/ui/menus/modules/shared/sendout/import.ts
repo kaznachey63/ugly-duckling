@@ -15,6 +15,12 @@ function backCallback(ctx: MyContext, kind: ImportKind): string {
         : `createTime:${ctx.session.sendout.id}`;
 }
 
+function mainCallback(ctx: MyContext, kind: ImportKind): string {
+    return kind === 'message'
+        ? `mainMessage:${ctx.session.sendout.id}`
+        : `mainSchedule:${ctx.session.sendout.id}`;
+}
+
 function instructionUrl(kind: ImportKind): string {
     return kind === 'message'
         ? constants.link.instruction.import.message
@@ -82,7 +88,7 @@ function result(ctx: MyContext, kind: ImportKind, success: boolean, count: numbe
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard()
-        .text(ctx.t("utils.shared.buttons.back"), backCallback(ctx, kind));
+        .text(ctx.t("utils.shared.buttons.back"), mainCallback(ctx, kind));
 
     return { text: format.escapeMarkdown(text), keyboard };
 }
