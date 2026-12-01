@@ -15,7 +15,7 @@ export default async function addingUser(ctx: MyContext) {
     let menu;
     const text = ctx.message?.text?.trim()!;
     if (!validateUser(text)) {        
-        menu = menuAddingUser(ctx, false, false);
+        menu = menuAddingUser(ctx, false, false, 'format');
     }
     else {
         const user = formatUser(text);

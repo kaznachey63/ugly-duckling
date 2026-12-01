@@ -36,7 +36,7 @@ function main(
 
     const canAddMedia = (message.caption?.length ?? 0) <= constants.media.maxCharsCaption;
 
-    if (mediaCount > 0 && mediaCount < 4) {
+    if (mediaCount > 0 && mediaCount < constants.media.maxMedia) {
         if (canAddMedia) {
             keyboard.text(ctx.t("modules.shared.sendout.view.message.view.main.buttons.addMedia"), `addMedia:${sendoutId}#${message.id}`).style("success");
         }
@@ -45,7 +45,7 @@ function main(
         if (canAddMedia) {
             keyboard.text(ctx.t("modules.shared.sendout.view.message.view.main.buttons.addMedia"), `addMedia:${sendoutId}#${message.id}`).style("success").row();
         }
-    } else if (mediaCount === 4) {
+    } else if (mediaCount === constants.media.maxMedia) {
         keyboard.text(ctx.t("modules.shared.sendout.view.message.view.main.buttons.clearAllMedia"), `clearAllMedia:${sendoutId}#${message.id}`).style("danger").row();
     }
 

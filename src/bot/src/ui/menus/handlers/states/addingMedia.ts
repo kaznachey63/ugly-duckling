@@ -22,7 +22,7 @@ export default function addingMedia(ctx: MyContext, validate: boolean, result?: 
     else {
         if (result) {
             text.push(ctx.t("handlers.states.addingMedia.success"));
-            if (ctx.session.message.media?.length! <= 3) keyboard.text(ctx.t("modules.shared.sendout.view.message.view.main.buttons.addMedia"), `addMedia:${ctx.session.sendout.id}#${ctx.session.message.id}`).style("success");
+            if (ctx.session.message.media?.length! <= constants.media.maxMedia - 1) keyboard.text(ctx.t("modules.shared.sendout.view.message.view.main.buttons.addMedia"), `addMedia:${ctx.session.sendout.id}#${ctx.session.message.id}`).style("success");
             text.push(ctx.t("handlers.states.addingMedia.amount", { now: ctx.session.message.media?.length, all: constants.media.maxMedia }));
         }
         else {

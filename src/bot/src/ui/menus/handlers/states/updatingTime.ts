@@ -6,14 +6,16 @@ import format from '@utils/formatting';
 /**
  * Результат обновления времени
  */
-export default function updatingTime(ctx: MyContext, resultRestart: boolean, validate: boolean): Menu<InlineKeyboard> {
+export default function updatingTime(ctx: MyContext, resultRestart: boolean, validate: boolean, reason?: string): Menu<InlineKeyboard> {
     const text = [
         ctx.t("handlers.states.updatingTime.path", { call: ctx.session.sendout.call })
     ];
     const keyboard = new InlineKeyboard();
 
     if (!validate) {
-        text.unshift(ctx.t("utils.shared.titles.validate"));
+        const reasonKey = `handlers.states.updatingTime.invalid.${reason ?? 'format'}`;
+        const reasonTitle = ctx.t(reasonKey);
+        text.unshift(reasonTitle === reasonKey ? ctx.t("utils.shared.titles.validate") : reasonTitle);
         keyboard.text(ctx.t("utils.shared.buttons.back"), `mainSchedule:${ctx.session.sendout.id}`);            
     }
     else {

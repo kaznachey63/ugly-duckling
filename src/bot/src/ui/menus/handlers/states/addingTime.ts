@@ -7,14 +7,16 @@ import constants from '@common/constants';
 /**
  * Результат добавления времени
  */
-export default function addingTime(ctx: MyContext, result: boolean, validate: boolean): Menu<InlineKeyboard> {
+export default function addingTime(ctx: MyContext, result: boolean, validate: boolean, reason?: string): Menu<InlineKeyboard> {
     const text = [
         ctx.t("handlers.states.addingTime.path", { call: ctx.session.sendout.call })
     ];
     const keyboard = new InlineKeyboard();
 
     if (!validate) {
-        text.unshift(ctx.t("utils.shared.titles.validate"));
+        const reasonKey = `handlers.states.addingTime.invalid.${reason ?? 'format'}`;
+        const reasonTitle = ctx.t(reasonKey);
+        text.unshift(reasonTitle === reasonKey ? ctx.t("utils.shared.titles.validate") : reasonTitle);
         keyboard
             .url(ctx.t("utils.shared.buttons.instruction"), constants.link.instruction.time.add).row()
             .text(ctx.t("utils.shared.buttons.back"), `mainSchedule:${ctx.session.sendout.id}`)

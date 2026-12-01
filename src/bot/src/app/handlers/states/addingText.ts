@@ -9,8 +9,12 @@ import shared from './shared';
 
 export default async function addingText(ctx: MyContext) {
     let menu;
-    if (!shared.validateText(ctx.message?.text?.trim()!) || !shared.validateTextLength(ctx.message?.text?.trim()!)) {
-        menu = menuAddingText(ctx, false, false);
+    const text = ctx.message?.text?.trim()!;
+    if (!shared.validateText(text)) {
+        menu = menuAddingText(ctx, false, false, 'format');
+    }
+    else if (!shared.validateTextLength(text)) {
+        menu = menuAddingText(ctx, false, false, 'length');
     }
     else {
         const message: Message = {

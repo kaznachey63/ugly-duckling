@@ -20,7 +20,7 @@ function main(ctx: MyContext): Menu<InlineKeyboard> {
     const keyboard = new InlineKeyboard()
         .text(label, `mainUpdateSendoutLabel:${sendoutId}`)
         .text(name, `mainUpdateSendoutName:${sendoutId}`)
-        .row().text(ctx.session.sendout.call ?? ctx.t("utils.shared.nameless"), `mainUpdateSendoutCall:${sendoutId}`)
+        .row().text(ctx.session.sendout.call ?? ctx.t("utils.shared.nameless"), `mainUpdateSendoutCall:${sendoutId}`).style("primary")
         .row().text(ctx.t("utils.shared.buttons.back"), `viewSendout:${sendoutId}`)
     ;
 

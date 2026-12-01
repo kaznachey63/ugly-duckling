@@ -16,7 +16,7 @@ export default async function addingTime(ctx: MyContext) {
     ;
 
     if (!lines.length || lines.some(line => !shared.validateTime(line))) {
-        const menu = menuAddingTime(ctx, false, false);
+        const menu = menuAddingTime(ctx, false, false, 'format');
         return sendMenu(ctx, menu);
     }
 

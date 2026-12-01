@@ -7,7 +7,7 @@ import constants from '@common/constants';
 /**
  * Результат добавления текста
  */
-export default function addingText(ctx: MyContext, result: boolean, validate: boolean): Menu<InlineKeyboard> {
+export default function addingText(ctx: MyContext, result: boolean, validate: boolean, reason?: string): Menu<InlineKeyboard> {
     const text = [
         ctx.t("handlers.states.addingText.path", { call: ctx.session.sendout.call, menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet") })
     ];
@@ -15,7 +15,9 @@ export default function addingText(ctx: MyContext, result: boolean, validate: bo
     const keyboard = new InlineKeyboard();
 
     if (!validate) {
-        text.unshift(ctx.t("utils.shared.titles.validate"));
+        const reasonKey = `handlers.states.addingText.invalid.${reason ?? 'format'}`;
+        const reasonTitle = ctx.t(reasonKey);
+        text.unshift(reasonTitle === reasonKey ? ctx.t("utils.shared.titles.validate") : reasonTitle);
         keyboard.url(ctx.t("utils.shared.buttons.instruction"), constants.link.instruction.text.add.hand);
     }
     else {

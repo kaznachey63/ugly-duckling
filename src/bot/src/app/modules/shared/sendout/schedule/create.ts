@@ -11,6 +11,7 @@ createComposer.callbackQuery(/^createTime:/, async (ctx: MyContext) => {
         return;
     }
     try {
+        common.resetSessionStates(ctx.session);
         const menu = menuCreate.main(ctx);
 
         const msg = await ctx.editMessageText(menu.text, {

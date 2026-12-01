@@ -9,7 +9,8 @@ import shared from './shared';
 
 export default async function updatingText(ctx: MyContext) {
     let menu;
-    if (!shared.validateText(ctx.message?.text?.trim()!)) menu = menuUpdatingText(ctx, false, false);
+    if (!shared.validateText(ctx.message?.text?.trim()!)) menu = menuUpdatingText(ctx, false, false, 'format');
+    else if (!shared.validateTextLength(ctx.message?.text?.trim()!)) menu = menuUpdatingText(ctx, false, false, 'length');
     else {
         const formatMessage: Message = {
             id: ctx.session.message?.id!,

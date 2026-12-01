@@ -7,12 +7,14 @@ import constants from '@common/constants';
 /**
  * Результат добавления пользователя
  */
-export default function addingUser(ctx: MyContext, result: boolean, validate: boolean): Menu<InlineKeyboard> {
+export default function addingUser(ctx: MyContext, result: boolean, validate: boolean, reason?: string): Menu<InlineKeyboard> {
     const text = [ ctx.t("handlers.states.addingUser.path") ];
     const keyboard = new InlineKeyboard();
 
     if (!validate){
-        text.unshift(ctx.t("utils.shared.titles.validate"));
+        const reasonKey = `handlers.states.addingUser.invalid.${reason ?? 'format'}`;
+        const reasonTitle = ctx.t(reasonKey);
+        text.unshift(reasonTitle === reasonKey ? ctx.t("utils.shared.titles.validate") : reasonTitle);
         keyboard
             .url(ctx.t("utils.shared.buttons.instruction"), constants.link.instruction.user.add).row()
             .text(ctx.t("utils.shared.buttons.back"), "mainUser")

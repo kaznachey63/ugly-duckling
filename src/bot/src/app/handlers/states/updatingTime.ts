@@ -10,7 +10,7 @@ import shared from './shared';
 export default async function updatingTime(ctx: MyContext) {
     let menu;
     if (!shared.validateTime(ctx.message?.text!)) {
-        menu = menuUpdatingTime(ctx, false, false);
+        menu = menuUpdatingTime(ctx, false, false, 'format');
     }
     else {
         const formattedCronTime = shared.formatCronTime(ctx.message?.text!);

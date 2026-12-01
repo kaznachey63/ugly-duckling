@@ -6,6 +6,7 @@ import messageComposer from './message';
 import db from '@shared/db';
 import menuView from '@menus/modules/shared/sendout/message/view';
 import menuMessage from '@menus/modules/shared/sendout/message/main';
+import common from '@utils/common';
 
 const viewComposer = new Composer<MyContext>();
 
@@ -13,6 +14,8 @@ const viewComposer = new Composer<MyContext>();
  * Просмотр сообщения
  */
 viewComposer.callbackQuery(/^viewMessage:(\d+)#(\d+)-(prev|next|none)$/, async (ctx: MyContext) => {
+    common.resetSessionStates(ctx.session);
+
     const callbackData = ctx.callbackQuery?.data!;
     const match = callbackData.match(/^viewMessage:(\d+)#(\d+)-(prev|next|none)$/);
     
