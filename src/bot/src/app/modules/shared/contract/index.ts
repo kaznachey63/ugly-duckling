@@ -10,6 +10,26 @@ import viewComposer from "./view";
 const contractComposer = new Composer<MyContext>();
 
 /**
+ * Очистка всех договоров (только админ)
+ */
+contractComposer.callbackQuery("clearContracts", async (ctx: MyContext) => {
+    if (!ctx.session.isAdmin) return;
+
+    try {
+        await db.contract.clear();
+        common.resetSessionStates(ctx.session);
+
+        const menu = menuContract(ctx, 0);
+        await ctx.editMessageText(menu.text, {
+            parse_mode: "MarkdownV2",
+            reply_markup: menu.keyboard
+        });
+    } catch (error) {
+        console.error('Ошибка в clearContracts:', error);
+    }
+});
+
+/**
  * Главное меню раздела договоры
  */
 contractComposer.callbackQuery("mainContract", async (ctx: MyContext) => {

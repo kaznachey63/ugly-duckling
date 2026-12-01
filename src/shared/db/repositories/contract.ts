@@ -123,6 +123,17 @@ async function getSendoutsByContractId(contractId: number): Promise<string> {
         .join(', ') ?? '';
 }
 
+/**
+ * Очистка всех договоров
+ */
+async function clear() {
+    try {
+        await prisma.contract.deleteMany();
+    } catch (error) {
+        console.error("Ошибка при очистке договоров", error);
+    }
+}
+
 export default {
     getContracts,
     getContractsByUserId,
@@ -130,4 +141,5 @@ export default {
     removeById,
     insert,
     getSendoutsByContractId,
+    clear,
 }
