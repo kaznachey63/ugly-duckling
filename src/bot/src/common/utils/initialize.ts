@@ -37,6 +37,10 @@ function createDefaultSession(): SessionData {
             text: "",
             entities: []
         },
+        import: {
+            kind: null,
+            items: []
+        },
         sendout: {
             call: "",
             contract_id: 0,

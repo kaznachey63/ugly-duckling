@@ -7,6 +7,7 @@ import createComposer from './create';
 import clearComposer from './clear';
 import viewComposer from './view';
 import exportComposer from './export';
+import importComposer from './import';
 
 const scheduleComposer = new Composer<MyContext>();
 
@@ -43,5 +44,6 @@ scheduleComposer.use(createComposer);
 scheduleComposer.use(clearComposer);
 scheduleComposer.use(viewComposer);
 scheduleComposer.use(exportComposer);
+scheduleComposer.use(importComposer);
 
 export default scheduleComposer;

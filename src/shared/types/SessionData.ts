@@ -17,6 +17,10 @@ export interface SessionData {
         text: string;
         entities: any[];
     };
+    import: {
+        kind: 'message' | 'schedule' | null;
+        items: string[];
+    };
     state: {
         addingText: boolean;
         updatingText: boolean;

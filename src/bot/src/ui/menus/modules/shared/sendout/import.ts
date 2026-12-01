@@ -1,0 +1,79 @@
+import type { MyContext } from '@shared/types/SessionData';
+import { InlineKeyboard } from 'grammy';
+import type { Menu } from '@shared/types/Menu';
+import format from '@utils/formatting';
+import type { ImportKind } from '@common/services/ImportService';
+
+function base(kind: ImportKind): string {
+    return `modules.shared.sendout.view.${kind}.import`;
+}
+
+function backCallback(ctx: MyContext, kind: ImportKind): string {
+    return kind === 'message'
+        ? `mainMessage:${ctx.session.sendout.id}`
+        : `mainSchedule:${ctx.session.sendout.id}`;
+}
+
+/**
+ * Меню «Пришлите файл для импорта»
+ */
+function main(ctx: MyContext, kind: ImportKind): Menu<InlineKeyboard> {
+    const text = [
+        ctx.t(`${base(kind)}.main.title`),
+        ctx.t(`${base(kind)}.main.path`, {
+            call: ctx.session.sendout.call,
+            menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet"),
+        }),
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t("utils.shared.buttons.back"), backCallback(ctx, kind));
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
+/**
+ * Меню выбора режима импорта (дозаписать / заменить)
+ */
+function choice(ctx: MyContext, kind: ImportKind, count: number): Menu<InlineKeyboard> {
+    const text = [
+        ctx.t(`${base(kind)}.choice.title`, { count }),
+        ctx.t(`${base(kind)}.choice.path`, {
+            call: ctx.session.sendout.call,
+            menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet"),
+        }),
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t(`${base(kind)}.choice.append`), `applyImport${kind === 'message' ? 'Messages' : 'Schedule'}:${ctx.session.sendout.id}-append`).style("success")
+        .text(ctx.t(`${base(kind)}.choice.replace`), `applyImport${kind === 'message' ? 'Messages' : 'Schedule'}:${ctx.session.sendout.id}-replace`).style("danger").row()
+        .text(ctx.t("utils.shared.buttons.back"), backCallback(ctx, kind));
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
+/**
+ * Меню результата импорта
+ */
+function result(ctx: MyContext, kind: ImportKind, success: boolean, count: number): Menu<InlineKeyboard> {
+    const text = [
+        success
+            ? ctx.t(`${base(kind)}.result.success`, { count })
+            : ctx.t(`${base(kind)}.result.error`),
+        ctx.t(`${base(kind)}.result.path`, {
+            call: ctx.session.sendout.call,
+            menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet"),
+        }),
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t("utils.shared.buttons.back"), backCallback(ctx, kind));
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
+export default {
+    main,
+    choice,
+    result,
+};
