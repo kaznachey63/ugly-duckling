@@ -28,19 +28,14 @@ export interface SessionData {
         addingTime: boolean;
         updatingTime: boolean;
         updatingSendoutCall: boolean;
-        
+        passingAuthorization: boolean;
+        addingIdea: boolean;
         addingUser: boolean;
         updatingUserName: boolean;
         updatingUserPhone: boolean;
+        addingContract: boolean;    
         addingMedia: boolean;
-        addingIdea: boolean;
         importingSchedule: boolean;
-        addingContract: boolean;
-        
-        passingAuthorization: boolean;
-
-        
-        
     };
     server: {
         processType: ProcessType;
