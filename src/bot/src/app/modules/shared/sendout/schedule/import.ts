@@ -18,7 +18,8 @@ importComposer.callbackQuery(/^importSchedule:/, async (ctx: MyContext) => {
         return;
     }
 
-    ctx.session.import = { kind: 'schedule', items: [] };
+    ctx.session.import = { items: [] };
+    ctx.session.state.importingSchedule = true;
 
     const menu = menuImport.main(ctx, 'schedule');
     await editOrReply(ctx, menu);
@@ -34,7 +35,7 @@ importComposer.callbackQuery(/^applyImportSchedule:(\d+)-(append|replace)$/, asy
     }
 
     const mode = ctx.callbackQuery!.data!.split('-')[1] as 'append' | 'replace';
-    const items = ctx.session.import.kind === 'schedule' ? ctx.session.import.items : [];
+    const items = ctx.session.import.items;
 
     try {
         if (!items.length) throw new Error('Нет данных для импорта');
@@ -52,12 +53,12 @@ importComposer.callbackQuery(/^applyImportSchedule:(\d+)-(append|replace)$/, asy
         await db.schedule.createMany(times);
 
         const restart = await ServerManager.restartProcessOrNot(ctx.session.sendout.name!, true);
-        ctx.session.import = { kind: null, items: [] };
+        ctx.session.import = { items: [] };
 
         await editOrReply(ctx, menuImport.result(ctx, 'schedule', restart, items.length));
     } catch (error) {
         console.error('Ошибка при применении импорта графика:', error);
-        ctx.session.import = { kind: null, items: [] };
+        ctx.session.import = { items: [] };
         await editOrReply(ctx, menuImport.result(ctx, 'schedule', false, 0));
     }
 });

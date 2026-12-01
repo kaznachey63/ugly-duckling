@@ -38,7 +38,6 @@ function createDefaultSession(): SessionData {
             entities: []
         },
         import: {
-            kind: null,
             items: []
         },
         sendout: {
@@ -141,6 +140,8 @@ function createDefaultSession(): SessionData {
             updatingSendoutCall: false,
             updatingUserName: false,
             updatingUserPhone: false,
+            importingMessage: false,
+            importingSchedule: false,
         },
         server: {
             processName: "",

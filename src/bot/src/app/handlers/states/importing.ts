@@ -4,10 +4,15 @@ import type { ImportKind } from '@common/services/ImportService';
 import menuImport from '@menus/modules/shared/sendout/import';
 
 /**
- * Обработка присланного документа в режиме импорта.
+ * Общая обработка присланного документа в режиме импорта.
  * Скачивает файл, парсит его и показывает меню выбора режима (дозаписать/заменить).
  */
-export async function handleImport(ctx: MyContext, kind: ImportKind): Promise<void> {
+async function handleImport(ctx: MyContext, kind: ImportKind): Promise<void> {
+    const resetState = () => {
+        if (kind === 'message') ctx.session.state.importingMessage = false;
+        else ctx.session.state.importingSchedule = false;
+    };
+
     try {
         const file = await ImportService.download(ctx);
 
@@ -23,9 +28,8 @@ export async function handleImport(ctx: MyContext, kind: ImportKind): Promise<vo
             throw new Error('В файле не найдено данных для импорта');
         }
 
-        ctx.session.import = { kind, items };
-
-        try { await ctx.deleteMessage(); } catch { }
+        ctx.session.import = { items };
+        resetState();
 
         const menu = menuImport.choice(ctx, kind, items.length);
         await ctx.api.editMessageText(
@@ -37,9 +41,8 @@ export async function handleImport(ctx: MyContext, kind: ImportKind): Promise<vo
     } catch (error) {
         console.error('Ошибка при импорте документа:', error);
 
-        ctx.session.import = { kind: null, items: [] };
-
-        try { await ctx.deleteMessage(); } catch { }
+        ctx.session.import = { items: [] };
+        resetState();
 
         const menu = menuImport.result(ctx, kind, false, 0);
         try {
@@ -55,4 +58,21 @@ export async function handleImport(ctx: MyContext, kind: ImportKind): Promise<vo
     }
 }
 
-export default { handleImport };
+/**
+ * Состояние: импорт сообщений
+ */
+export async function importingMessage(ctx: MyContext): Promise<void> {
+    await handleImport(ctx, 'message');
+}
+
+/**
+ * Состояние: импорт графика
+ */
+export async function importingSchedule(ctx: MyContext): Promise<void> {
+    await handleImport(ctx, 'schedule');
+}
+
+export default {
+    importingMessage,
+    importingSchedule,
+};

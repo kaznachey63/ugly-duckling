@@ -19,7 +19,9 @@ function resetSessionStates(session: SessionData) {
     session.state.updatingSendoutCall = false;
     session.state.updatingUserName = false;
     session.state.updatingUserPhone = false;
-    session.import = { kind: null, items: [] };
+    session.state.importingMessage = false;
+    session.state.importingSchedule = false;
+    session.import = { items: [] };
 }
 
 /**

@@ -16,7 +16,8 @@ importComposer.callbackQuery(/^importMessages:/, async (ctx: MyContext) => {
         return;
     }
 
-    ctx.session.import = { kind: 'message', items: [] };
+    ctx.session.import = { items: [] };
+    ctx.session.state.importingMessage = true;
 
     const menu = menuImport.main(ctx, 'message');
     await editOrReply(ctx, menu);
@@ -32,7 +33,7 @@ importComposer.callbackQuery(/^applyImportMessages:(\d+)-(append|replace)$/, asy
     }
 
     const mode = ctx.callbackQuery!.data!.split('-')[1] as 'append' | 'replace';
-    const items = ctx.session.import.kind === 'message' ? ctx.session.import.items : [];
+    const items = ctx.session.import.items;
 
     try {
         if (!items.length) throw new Error('Нет данных для импорта');
@@ -46,12 +47,12 @@ importComposer.callbackQuery(/^applyImportMessages:(\d+)-(append|replace)$/, asy
         }
 
         const restart = await ServerManager.restartProcessOrNot(ctx.session.sendout.name!, true);
-        ctx.session.import = { kind: null, items: [] };
+        ctx.session.import = { items: [] };
 
         await editOrReply(ctx, menuImport.result(ctx, 'message', restart, items.length));
     } catch (error) {
         console.error('Ошибка при применении импорта сообщений:', error);
-        ctx.session.import = { kind: null, items: [] };
+        ctx.session.import = { items: [] };
         await editOrReply(ctx, menuImport.result(ctx, 'message', false, 0));
     }
 });

@@ -18,7 +18,6 @@ export interface SessionData {
         entities: any[];
     };
     import: {
-        kind: 'message' | 'schedule' | null;
         items: string[];
     };
     state: {
@@ -35,6 +34,8 @@ export interface SessionData {
         updatingSendoutCall: boolean;
         updatingUserName: boolean;
         updatingUserPhone: boolean;
+        importingMessage: boolean;
+        importingSchedule: boolean;
 
     };
     server: {
