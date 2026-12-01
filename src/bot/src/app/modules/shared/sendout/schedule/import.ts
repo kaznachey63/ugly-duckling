@@ -13,6 +13,8 @@ const importComposer = new Composer<MyContext>();
  * Показ меню «Пришлите файл для импорта графика»
  */
 importComposer.callbackQuery(/^importSchedule:/, async (ctx: MyContext) => {
+    if (!ctx.session.isAdmin) return;
+
     if (ctx.session.sendout.mode_active) {
         await common.alertSendoutIsActive(ctx);
         return;
@@ -29,6 +31,8 @@ importComposer.callbackQuery(/^importSchedule:/, async (ctx: MyContext) => {
  * Применение импорта графика (дозаписать / заменить)
  */
 importComposer.callbackQuery(/^applyImportSchedule:(\d+)-(append|replace)$/, async (ctx: MyContext) => {
+    if (!ctx.session.isAdmin) return;
+
     if (ctx.session.sendout.mode_active) {
         await common.alertSendoutIsActive(ctx);
         return;

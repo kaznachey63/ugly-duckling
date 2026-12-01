@@ -72,8 +72,27 @@ function result(ctx: MyContext, kind: ImportKind, success: boolean, count: numbe
     return { text: format.escapeMarkdown(text), keyboard };
 }
 
+/**
+ * Меню «Не удалось распознать файл» (без кнопки повтора — можно сразу слать новый файл)
+ */
+function invalid(ctx: MyContext, kind: ImportKind): Menu<InlineKeyboard> {
+    const text = [
+        ctx.t(`${base(kind)}.invalid.title`),
+        ctx.t(`${base(kind)}.invalid.path`, {
+            call: ctx.session.sendout.call,
+            menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet"),
+        }),
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t("utils.shared.buttons.back"), backCallback(ctx, kind));
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
 export default {
     main,
     choice,
     result,
+    invalid,
 };

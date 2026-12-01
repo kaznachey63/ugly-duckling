@@ -1,7 +1,13 @@
 import type { MyContext } from '@shared/types/SessionData';
 import PizZip from 'pizzip';
+import constants from '@common/constants';
 
 export type ImportKind = 'message' | 'schedule';
+
+/**
+ * Ошибка невалидного ввода (можно сразу прислать другой файл)
+ */
+export class ImportError extends Error {}
 
 export interface ImportFile {
     buffer: Buffer;
@@ -10,7 +16,6 @@ export interface ImportFile {
 }
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-const TEXT_MIME = 'text/plain';
 
 /**
  * Декодирование базовых XML-сущностей
@@ -65,11 +70,29 @@ function toText(file: ImportFile): string {
 }
 
 /**
- * Проверка, что файл поддерживается импортом (TXT/DOCX)
+ * Проверка, что файл поддерживается импортом (строго TXT/DOCX)
  */
 function isSupported(file: ImportFile): boolean {
     const name = file.fileName.toLowerCase();
-    return name.endsWith('.txt') || name.endsWith('.docx') || file.mime === TEXT_MIME || file.mime === DOCX_MIME;
+    return name.endsWith('.txt') || name.endsWith('.docx');
+}
+
+/**
+ * Проверка строки на валидный cron (5 полей; минуты 0-59, часы 0-23)
+ */
+function isValidCron(line: string): boolean {
+    const parts = line.trim().split(/\s+/).filter(Boolean);
+
+    if (parts.length !== 5) return false;
+
+    const [minute, hour] = parts;
+
+    if (!/^\d+$/.test(minute!) || !/^\d+$/.test(hour!)) return false;
+
+    const m = Number(minute);
+    const h = Number(hour);
+
+    return m <= 59 && h <= 23;
 }
 
 /**
@@ -99,20 +122,23 @@ function parseMessages(file: ImportFile): string[] {
 }
 
 /**
- * Парсинг графика: всё до маркера CRON отбрасывается, парсятся cron-строки после него.
+ * Парсинг графика: из файла берутся только валидные cron-строки
+ * (маркер CRON не требуется — подпись может отсутствовать).
  */
 function parseSchedule(file: ImportFile): string[] {
     const text = toText(file);
-    const marker = /^CRON\s*$/m;
-    const match = text.match(marker);
-    const cronPart = match && match.index !== undefined
-        ? text.slice(match.index + match[0]!.length)
-        : text;
 
-    return cronPart
+    const items = text
         .split('\n')
         .map(line => line.trim())
-        .filter(Boolean);
+        .filter(Boolean)
+        .filter(isValidCron);
+
+    if (!items.length) {
+        throw new ImportError('В файле не найдено валидных cron-строк');
+    }
+
+    return items;
 }
 
 /**
@@ -121,6 +147,10 @@ function parseSchedule(file: ImportFile): string[] {
 async function download(ctx: MyContext): Promise<ImportFile | null> {
     const document = ctx.message?.document;
     if (!document) return null;
+
+    if (document.file_size && document.file_size > constants.media.maxSizeFile) {
+        throw new ImportError('Файл слишком большой');
+    }
 
     const file = await ctx.api.getFile(document.file_id);
     const url = `https://api.telegram.org/file/bot${process.env.BOT_TOKEN}/${file.file_path}`;

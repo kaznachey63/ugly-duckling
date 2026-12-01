@@ -1,6 +1,6 @@
 import type { MyContext } from '@shared/types/SessionData';
 import ImportService from '@common/services/ImportService';
-import type { ImportKind } from '@common/services/ImportService';
+import { ImportError, type ImportKind } from '@common/services/ImportService';
 import menuImport from '@menus/modules/shared/sendout/import';
 
 /**
@@ -13,38 +13,7 @@ async function handleImport(ctx: MyContext, kind: ImportKind): Promise<void> {
         else ctx.session.state.importingSchedule = false;
     };
 
-    try {
-        const file = await ImportService.download(ctx);
-
-        if (!file || !ImportService.isSupported(file)) {
-            throw new Error('Файл не поддерживается (ожидается TXT или DOCX)');
-        }
-
-        const items = kind === 'message'
-            ? ImportService.parseMessages(file)
-            : ImportService.parseSchedule(file);
-
-        if (!items.length) {
-            throw new Error('В файле не найдено данных для импорта');
-        }
-
-        ctx.session.import = { items };
-        resetState();
-
-        const menu = menuImport.choice(ctx, kind, items.length);
-        await ctx.api.editMessageText(
-            ctx.chatId!,
-            ctx.session.other.ids.idForUpdateMessageFromState,
-            menu.text,
-            { reply_markup: menu.keyboard, parse_mode: 'MarkdownV2' }
-        );
-    } catch (error) {
-        console.error('Ошибка при импорте документа:', error);
-
-        ctx.session.import = { items: [] };
-        resetState();
-
-        const menu = menuImport.result(ctx, kind, false, 0);
+    const show = async (menu: { text: string; keyboard: any }) => {
         try {
             await ctx.api.editMessageText(
                 ctx.chatId!,
@@ -55,6 +24,40 @@ async function handleImport(ctx: MyContext, kind: ImportKind): Promise<void> {
         } catch {
             await ctx.reply(menu.text, { reply_markup: menu.keyboard, parse_mode: 'MarkdownV2' });
         }
+    };
+
+    try {
+        const file = await ImportService.download(ctx);
+
+        if (!file || !ImportService.isSupported(file)) {
+            throw new ImportError('Ожидается файл TXT или DOCX');
+        }
+
+        const items = kind === 'message'
+            ? ImportService.parseMessages(file)
+            : ImportService.parseSchedule(file);
+
+        if (!items.length) {
+            throw new ImportError('В файле не найдено данных для импорта');
+        }
+
+        ctx.session.import = { items };
+        resetState();
+
+        await show(menuImport.choice(ctx, kind, items.length));
+    } catch (error) {
+        ctx.session.import = { items: [] };
+
+        if (error instanceof ImportError) {
+            // Невалидный ввод: режим импорта остаётся активным, можно прислать другой файл
+            console.warn('Импорт: невалидный файл:', error.message);
+            await show(menuImport.invalid(ctx, kind));
+            return;
+        }
+
+        console.error('Ошибка при импорте документа:', error);
+        resetState();
+        await show(menuImport.result(ctx, kind, false, 0));
     }
 }
 
