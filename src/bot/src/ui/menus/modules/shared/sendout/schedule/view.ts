@@ -65,7 +65,7 @@ function updateOrRemove(ctx: MyContext, targetTime: string): Menu<InlineKeyboard
     const keyboard = new InlineKeyboard()
         .text(ctx.t("utils.shared.buttons.update"), `updateTime:${ctx.session.sendout.id}#${ctx.session.schedule.id}`)
         .text(ctx.t("utils.shared.buttons.remove"), `removeTime:${ctx.session.sendout.id}#${ctx.session.schedule.id}`).style('danger')
-        .row().text(ctx.t("utils.shared.buttons.back"), `mainSchedule:${ctx.session.sendout.id}`);
+        .row().text(ctx.t("utils.shared.buttons.back"), `viewSchedule:${ctx.session.sendout.id}`);
     ;
     return { text: format.escapeMarkdown(text), keyboard }
 }
