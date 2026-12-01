@@ -6,7 +6,7 @@ import { InlineKeyboard } from 'grammy';
 /**
  * Меню раздела договоры
  */
-export default function main(ctx: MyContext, amount: number): Menu<InlineKeyboard> {
+function main(ctx: MyContext, amount: number): Menu<InlineKeyboard> {
     const userIsAdmin = ctx.session.isAdmin;
     let text = [
         ctx.t("modules.shared.contract.main.path", { menu: userIsAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet") }),
@@ -30,4 +30,26 @@ export default function main(ctx: MyContext, amount: number): Menu<InlineKeyboar
     keyboard.row().text(ctx.t("utils.shared.buttons.back"), userIsAdmin ? "mainData" : "mainCabinet");
 
     return { text: format.escapeMarkdown(text.join('\n\n')), keyboard }
+}
+
+/**
+ * Результат очистки договоров
+ */
+function clear(ctx: MyContext, result: boolean): Menu<InlineKeyboard> {
+    const text = [
+        result
+            ? ctx.t("modules.shared.contract.main.clear.success")
+            : ctx.t("modules.shared.contract.main.clear.error"),
+        ctx.t("modules.shared.contract.main.clear.path", { menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet") }),
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t("utils.shared.buttons.back"), ctx.session.isAdmin ? "mainData" : "mainCabinet");
+
+    return { text: format.escapeMarkdown(text), keyboard }
+}
+
+export default {
+    main,
+    clear,
 }

@@ -19,13 +19,19 @@ contractComposer.callbackQuery("clearContracts", async (ctx: MyContext) => {
         await db.contract.clear();
         common.resetSessionStates(ctx.session);
 
-        const menu = menuContract(ctx, 0);
+        const menu = menuContract.clear(ctx, true);
         await ctx.editMessageText(menu.text, {
             parse_mode: "MarkdownV2",
             reply_markup: menu.keyboard
         });
     } catch (error) {
         console.error('Ошибка в clearContracts:', error);
+
+        const menu = menuContract.clear(ctx, false);
+        await ctx.editMessageText(menu.text, {
+            parse_mode: "MarkdownV2",
+            reply_markup: menu.keyboard
+        });
     }
 });
 
@@ -38,7 +44,7 @@ contractComposer.callbackQuery("mainContract", async (ctx: MyContext) => {
 
     const contratsLength = ctx.session.isAdmin ? (await db.contract.getContracts())?.length! : (await db.contract.getContractsByUserId(BigInt(ctx.session.user.telegram_id!)))?.length!;
 
-    const menu = menuContract(ctx, contratsLength);
+    const menu = menuContract.main(ctx, contratsLength);
     await ctx.editMessageText(menu.text, {
         parse_mode: "MarkdownV2",
         reply_markup: menu.keyboard
