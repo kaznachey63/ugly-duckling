@@ -9,6 +9,16 @@ import type { Prisma } from '@shared/db/generated/client';
 import shared from './shared';
 
 export default async function updatingText(ctx: MyContext) {
+    // Пока висит подтверждение удаления медиа — игнорируем новый ввод, показываем подтверждение снова
+    if (ctx.session.pendingText) {
+        const menu = menuUpdatingText.confirmMedia(ctx, ctx.session.pendingText.caption.length);
+        await ctx.api.editMessageText(ctx.chatId!, ctx.session.other.ids.idForUpdateMessageFromState, menu.text, {
+            reply_markup: menu.keyboard,
+            parse_mode: "MarkdownV2"
+        });
+        return;
+    }
+
     let menu;
     const text = ctx.message?.text?.trim()!;
 

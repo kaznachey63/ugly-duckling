@@ -29,17 +29,26 @@ function updatingText(ctx: MyContext, result: boolean, validate: boolean, reason
  * Подтверждение удаления медиа при обновлении текста на >1024
  */
 function confirmMedia(ctx: MyContext, length: number): Menu<InlineKeyboard> {
-    const text = [
-        ctx.t("handlers.states.updatingText.confirmMedia.title", { length, max: constants.media.maxCharsCaption }),
-        ctx.t("handlers.states.updatingText.confirmMedia.path", { call: ctx.session.sendout.call, menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet") }),
-    ].join('\n\n');
+    const max = constants.media.maxCharsCaption;
+
+    const title = format.escapeMarkdown(ctx.t("handlers.states.updatingText.confirmMedia.title", { length, max }))
+        .replace(String(max), `_${max}_`)
+        .replace(String(length), `_${length}_`);
+
+    const path = format.escapeMarkdown(ctx.t("handlers.states.updatingText.confirmMedia.path", {
+        call: ctx.session.sendout.call,
+        menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet"),
+    }));
+
+    const text = `${title}\n\n${path}`;
 
     const keyboard = new InlineKeyboard()
-        .text(ctx.t("handlers.states.updatingText.confirmMedia.yes"), `confirmUpdateText:${ctx.session.sendout.id}-yes`).style("danger")
-        .text(ctx.t("handlers.states.updatingText.confirmMedia.no"), `confirmUpdateText:${ctx.session.sendout.id}-no`).row()
+        .text(ctx.t("handlers.states.updatingText.confirmMedia.yes"), `confirmUpdateText:${ctx.session.sendout.id}-yes`).style("success")
+        .text(ctx.t("handlers.states.updatingText.confirmMedia.no"), `confirmUpdateText:${ctx.session.sendout.id}-no`).style("danger").row()
+        .text(ctx.t("utils.shared.buttons.back"), `viewMessage:${ctx.session.sendout.id}#${ctx.session.message.position}-none`)
     ;
 
-    return { text: format.escapeMarkdown(text), keyboard };
+    return { text, keyboard };
 }
 
 export default {
