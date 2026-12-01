@@ -44,7 +44,7 @@ function clear(ctx: MyContext, result: boolean): Menu<InlineKeyboard> {
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard()
-        .text(ctx.t("utils.shared.buttons.back"), ctx.session.isAdmin ? "mainData" : "mainCabinet");
+        .text(ctx.t("utils.shared.buttons.back"), "mainContract");
 
     return { text: format.escapeMarkdown(text), keyboard }
 }

@@ -77,20 +77,21 @@ function choice(ctx: MyContext, kind: ImportKind, count: number, currentCount: n
  * Меню результата импорта
  */
 function result(ctx: MyContext, kind: ImportKind, success: boolean, count: number): Menu<InlineKeyboard> {
-    const text = [
-        success
-            ? ctx.t(`${base(kind)}.result.success`, { count })
-            : ctx.t(`${base(kind)}.result.error`),
-        ctx.t(`${base(kind)}.result.path`, {
-            call: ctx.session.sendout.call,
-            menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet"),
-        }),
-    ].join('\n\n');
+    const title = success
+        ? ctx.t(`${base(kind)}.result.success`, { count })
+        : ctx.t(`${base(kind)}.result.error`);
+
+    const path = ctx.t(`${base(kind)}.result.path`, {
+        call: ctx.session.sendout.call,
+        menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet"),
+    });
+
+    const text = `*${format.escapeMarkdown(title)}*\n\n${format.escapeMarkdown(path)}`;
 
     const keyboard = new InlineKeyboard()
         .text(ctx.t("utils.shared.buttons.back"), mainCallback(ctx, kind));
 
-    return { text: format.escapeMarkdown(text), keyboard };
+    return { text, keyboard };
 }
 
 /**

@@ -4,6 +4,7 @@ import menuAddingContract from '@menus/handlers/states/addingContract';
 import common from '@utils/common';
 import type { Contract } from "@shared/types/DataBase";
 import constants from "@common/constants";
+import utils from '@utils';
 
 export default async function addingContract(ctx: MyContext) {
     let menu;
@@ -21,7 +22,11 @@ export default async function addingContract(ctx: MyContext) {
             const resultSendouts = await db.sendout.updateManyOfIds(resultContract.id, sendoutIds!);
             
             if (!resultSendouts) menu = menuAddingContract(ctx, false, true);
-            else menu = menuAddingContract(ctx, true, true);
+            else {
+                // Успех: сбрасываем контекст договора, чтобы следующий выбор был с чистого листа
+                ctx.session.contract = utils.init.createDefaultSession().contract;
+                menu = menuAddingContract(ctx, true, true);
+            }
         }
 
         common.resetSessionStates(ctx.session);
