@@ -45,7 +45,7 @@ controlComposer.callbackQuery(/^pickUser#/, async (ctx: MyContext) => {
         if (!(await db.user.get(userId))?.telegram_id) { // заказчик существует, но не атворизован
             return ctx.answerCallbackQuery({ text: ctx.t("modules.shared.contract.create.customerNotAuthorized"), show_alert: true });
         }
-        else if (!(await db.sendout.getSendoutsOfUserIdAndNotInContract(userId)).length) { // заказчик существует (по идее авторизован), но нет (свободных) рассылок привязанных к нему
+        else if (!(await db.sendout.getSendoutsOfUserIdAndNotInContract(userId)).length) { // заказчик существует (по идее авторизован), но нет (свободных - лежащих без договора) рассылок привязанных к нему
             return ctx.answerCallbackQuery({ text: ctx.t("modules.shared.contract.create.noFreeSendouts"), show_alert: true });
         }
     }
