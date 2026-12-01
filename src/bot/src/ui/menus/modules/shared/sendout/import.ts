@@ -2,7 +2,7 @@ import type { MyContext } from '@shared/types/SessionData';
 import { InlineKeyboard } from 'grammy';
 import type { Menu } from '@shared/types/Menu';
 import format from '@utils/formatting';
-import type { ImportKind } from '@common/services/ImportService';
+import type { ImportErrorReason, ImportKind } from '@common/services/ImportService';
 
 function base(kind: ImportKind): string {
     return `modules.shared.sendout.view.${kind}.import`;
@@ -33,9 +33,10 @@ function main(ctx: MyContext, kind: ImportKind): Menu<InlineKeyboard> {
 }
 
 /**
- * Меню выбора режима импорта (дозаписать / заменить)
+ * Меню выбора режима импорта (дозаписать / заменить).
+ * Кнопка «Заменить» показывается только если есть текущие данные.
  */
-function choice(ctx: MyContext, kind: ImportKind, count: number): Menu<InlineKeyboard> {
+function choice(ctx: MyContext, kind: ImportKind, count: number, currentCount: number): Menu<InlineKeyboard> {
     const text = [
         ctx.t(`${base(kind)}.choice.title`, { count }),
         ctx.t(`${base(kind)}.choice.path`, {
@@ -44,10 +45,16 @@ function choice(ctx: MyContext, kind: ImportKind, count: number): Menu<InlineKey
         }),
     ].join('\n\n');
 
+    const callback = `applyImport${kind === 'message' ? 'Messages' : 'Schedule'}:${ctx.session.sendout.id}`;
+
     const keyboard = new InlineKeyboard()
-        .text(ctx.t(`${base(kind)}.choice.append`), `applyImport${kind === 'message' ? 'Messages' : 'Schedule'}:${ctx.session.sendout.id}-append`).style("success")
-        .text(ctx.t(`${base(kind)}.choice.replace`), `applyImport${kind === 'message' ? 'Messages' : 'Schedule'}:${ctx.session.sendout.id}-replace`).style("danger").row()
-        .text(ctx.t("utils.shared.buttons.back"), backCallback(ctx, kind));
+        .text(ctx.t(`${base(kind)}.choice.append`), `${callback}-append`).style("success");
+
+    if (currentCount > 0) {
+        keyboard.text(ctx.t(`${base(kind)}.choice.replace`), `${callback}-replace`).style("danger");
+    }
+
+    keyboard.row().text(ctx.t("utils.shared.buttons.back"), backCallback(ctx, kind));
 
     return { text: format.escapeMarkdown(text), keyboard };
 }
@@ -73,11 +80,16 @@ function result(ctx: MyContext, kind: ImportKind, success: boolean, count: numbe
 }
 
 /**
- * Меню «Не удалось распознать файл» (без кнопки повтора — можно сразу слать новый файл)
+ * Меню «Не удалось распознать файл» (без кнопки повтора — можно сразу слать новый файл).
+ * Показывает конкретную причину (type/size/noCron/empty).
  */
-function invalid(ctx: MyContext, kind: ImportKind): Menu<InlineKeyboard> {
+function invalid(ctx: MyContext, kind: ImportKind, reason: ImportErrorReason): Menu<InlineKeyboard> {
+    const reasonKey = `${base(kind)}.invalid.${reason}`;
+    const reasonTitle = ctx.t(reasonKey);
+    const title = reasonTitle === reasonKey ? ctx.t(`${base(kind)}.invalid.title`) : reasonTitle;
+
     const text = [
-        ctx.t(`${base(kind)}.invalid.title`),
+        title,
         ctx.t(`${base(kind)}.invalid.path`, {
             call: ctx.session.sendout.call,
             menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet"),

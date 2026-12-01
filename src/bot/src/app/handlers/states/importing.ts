@@ -2,6 +2,7 @@ import type { MyContext } from '@shared/types/SessionData';
 import ImportService from '@common/services/ImportService';
 import { ImportError, type ImportKind } from '@common/services/ImportService';
 import menuImport from '@menus/modules/shared/sendout/import';
+import db from '@shared/db';
 
 /**
  * Общая обработка присланного документа в режиме импорта.
@@ -26,11 +27,18 @@ async function handleImport(ctx: MyContext, kind: ImportKind): Promise<void> {
         }
     };
 
+    const currentCount = async (): Promise<number> => {
+        if (kind === 'message') {
+            return (await db.message.getMessages(ctx.session.sendout.id!))?.length ?? 0;
+        }
+        return (await db.schedule.get(ctx.session.sendout.id!))?.length ?? 0;
+    };
+
     try {
         const file = await ImportService.download(ctx);
 
         if (!file || !ImportService.isSupported(file)) {
-            throw new ImportError('Ожидается файл TXT или DOCX');
+            throw new ImportError('type', 'Ожидается файл TXT или DOCX');
         }
 
         const items = kind === 'message'
@@ -38,20 +46,20 @@ async function handleImport(ctx: MyContext, kind: ImportKind): Promise<void> {
             : ImportService.parseSchedule(file);
 
         if (!items.length) {
-            throw new ImportError('В файле не найдено данных для импорта');
+            throw new ImportError('empty', 'В файле не найдено данных для импорта');
         }
 
         ctx.session.import = { items };
         resetState();
 
-        await show(menuImport.choice(ctx, kind, items.length));
+        await show(menuImport.choice(ctx, kind, items.length, await currentCount()));
     } catch (error) {
         ctx.session.import = { items: [] };
 
         if (error instanceof ImportError) {
             // Невалидный ввод: режим импорта остаётся активным, можно прислать другой файл
-            console.warn('Импорт: невалидный файл:', error.message);
-            await show(menuImport.invalid(ctx, kind));
+            console.warn('Импорт: невалидный файл:', error.reason, error.message);
+            await show(menuImport.invalid(ctx, kind, error.reason));
             return;
         }
 

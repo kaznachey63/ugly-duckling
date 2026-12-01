@@ -38,6 +38,10 @@ importComposer.callbackQuery(/^applyImportMessages:(\d+)-(append|replace)$/, asy
     try {
         if (!items.length) throw new Error('Нет данных для импорта');
 
+        try {
+            await ctx.api.editMessageText(ctx.chatId!, ctx.session.other.ids.idForUpdateMessageFromState, ctx.t("utils.shared.processing"));
+        } catch { }
+
         if (mode === 'replace') {
             await db.message.clear(ctx.session.sendout.id!);
         }

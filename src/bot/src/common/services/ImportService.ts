@@ -4,10 +4,16 @@ import constants from '@common/constants';
 
 export type ImportKind = 'message' | 'schedule';
 
+export type ImportErrorReason = 'type' | 'size' | 'noCron' | 'empty';
+
 /**
  * Ошибка невалидного ввода (можно сразу прислать другой файл)
  */
-export class ImportError extends Error {}
+export class ImportError extends Error {
+    constructor(public reason: ImportErrorReason, message?: string) {
+        super(message ?? reason);
+    }
+}
 
 export interface ImportFile {
     buffer: Buffer;
@@ -96,27 +102,43 @@ function isValidCron(line: string): boolean {
 }
 
 /**
- * Парсинг списка сообщений: блок по пустым строкам = одно сообщение.
- * Заголовок вида «Сообщение №N.» отбрасывается.
+ * Парсинг списка сообщений.
+ * Сообщения разделяются отдельной строкой-разделителем:
+ *  - «Сообщение №N.» (заголовок экспорта), либо
+ *  - строка из одних знаков «=» (например «=»).
+ * Внутренние пустые строки внутри сообщения сохраняются.
  */
 function parseMessages(file: ImportFile): string[] {
     const text = toText(file);
-    const blocks = text.split(/\n\s*\n+/);
     const headerRe = /^Сообщение\s*№\s*\d+\.?\s*$/;
+    const equalsRe = /^=+$/;
+
     const items: string[] = [];
+    let buffer: string[] = [];
 
-    for (let block of blocks) {
-        block = block.trim();
-        if (!block) continue;
+    const flush = () => {
+        // Убираем пустые строки по краям блока
+        while (buffer.length && buffer[0]!.trim() === '') buffer.shift();
+        while (buffer.length && buffer[buffer.length - 1]!.trim() === '') buffer.pop();
 
-        const lines = block.split('\n');
-        if (lines.length && headerRe.test(lines[0]!.trim())) {
-            lines.shift();
+        const caption = buffer.join('\n').trim();
+        if (caption) items.push(caption);
+
+        buffer = [];
+    };
+
+    for (const line of text.split('\n')) {
+        const trimmed = line.trim();
+
+        if (headerRe.test(trimmed) || equalsRe.test(trimmed)) {
+            flush();
+            continue;
         }
 
-        const caption = lines.join('\n').trim();
-        if (caption) items.push(caption);
+        buffer.push(line);
     }
+
+    flush();
 
     return items;
 }
@@ -135,7 +157,7 @@ function parseSchedule(file: ImportFile): string[] {
         .filter(isValidCron);
 
     if (!items.length) {
-        throw new ImportError('В файле не найдено валидных cron-строк');
+        throw new ImportError('noCron', 'В файле не найдено валидных cron-строк');
     }
 
     return items;
@@ -149,7 +171,7 @@ async function download(ctx: MyContext): Promise<ImportFile | null> {
     if (!document) return null;
 
     if (document.file_size && document.file_size > constants.media.maxSizeFile) {
-        throw new ImportError('Файл слишком большой');
+        throw new ImportError('size', 'Файл слишком большой');
     }
 
     const file = await ctx.api.getFile(document.file_id);
