@@ -1,3 +1,5 @@
+import constants from '@constants';
+
 function validateText(text: string): boolean {
     if (typeof text !== 'string' || text.trim().length === 0) {
         return false;
@@ -42,8 +44,16 @@ function validatePhone(phone: string): boolean {
     return (!isNaN(Number(phone)) && phone.length === 11);
 }
 
+/**
+ * Проверка длины сообщения на соответствие лимиту Telegram
+ */
+function validateTextLength(text: string): boolean {
+    return typeof text === 'string' && text.trim().length > 0 && text.length <= constants.message.maxCharsWithoutPremium;
+}
+
 export default {
     validateText,
+    validateTextLength,
     validateTime,
     formatCronTime,
     validatePhone,

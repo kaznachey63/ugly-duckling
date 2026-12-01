@@ -21,6 +21,8 @@ interface MediaValidationData {
 
 type MediaType = 'photo' | 'video' | 'animation' | 'document' | 'unknown';
 
+type MediaErrorReason = 'type' | 'size' | 'count' | 'format';
+
 /**
  * Состояние пользователя: добавление медиа
  */
@@ -35,29 +37,38 @@ export default async function addingMedia(ctx: MyContext) {
     switch (mediaType) {
         case 'document': {
             if (!isDocumentAllowed(msg)) {
-                await editMessage(ctx, false);
+                await editMessage(ctx, false, undefined, 'type');
                 return;
             }
             break;
         }
         case 'unknown': {
-            await editMessage(ctx, false);
+            await editMessage(ctx, false, undefined, 'format');
             return;
         }
     }
 
     const mediaData = extractMediaData(msg, mediaType);
-    if (!mediaData || !validateMedia(mediaData)) {
-        await editMessage(ctx, false);
+    if (!mediaData) {
+        await editMessage(ctx, false, undefined, 'format');
+        return;
+    }
+
+    const validationError = validateMedia(mediaData);
+    if (validationError) {
+        await editMessage(ctx, false, undefined, validationError);
         return;
     }
 
     const { file_id, fileName } = mediaData;
-    if (!fileName || !file_id) return;
+    if (!fileName || !file_id) {
+        await editMessage(ctx, false, undefined, 'format');
+        return;
+    }
 
     const fileService = new FileService();
     const pathMedia = fileService.getResourcesDir();
-    
+
     const nameFile = generateFileName(fileName!, mediaType);
 
     try {
@@ -66,16 +77,24 @@ export default async function addingMedia(ctx: MyContext) {
         const url = `https://api.telegram.org/file/bot${process.env.BOT_TOKEN}/${file.file_path}`;
         const response = await fetch(url);
         const buffer = Buffer.from(await response.arrayBuffer());
-        
+
         await fileService.createDir(pathMedia);
         await fileService.writeBuffer(path.join(pathMedia, nameFile), buffer);
-        
+
         // 3. ✅ БЕРЕМ СООБЩЕНИЕ НАПРЯМУЮ ИЗ СЕССИИ (никаких лишних запросов и поисков по индексу)
         const message = ctx.session.message;
         if (!message || !message.id) {
             console.error("Ошибка: Сообщение не найдено в сессии");
             utils.common.resetSessionStates(ctx.session);
-            await editMessage(ctx, false); 
+            await editMessage(ctx, false, undefined, 'format');
+            return;
+        }
+
+        // 3.1 Проверка количества медиа
+        if ((message.media?.length ?? 0) >= consts.media.maxMedia) {
+            await fileService.deleteFile(nameFile).catch(() => { });
+            utils.common.resetSessionStates(ctx.session);
+            await editMessage(ctx, false, undefined, 'count');
             return;
         }
 
@@ -84,20 +103,20 @@ export default async function addingMedia(ctx: MyContext) {
             message_id: message.id,
             name: nameFile!
         };
-        
+
         // ✅ Безопасная инициализация массива (спасает от краша при первом медиа)
         if (!message.media) {
             message.media = [];
         }
 
-        message.media.push({ 
-            message_id: message.id ?? null, 
+        message.media.push({
+            message_id: message.id ?? null,
             name: nameFile ?? null,
             id: 0,
-            position: null 
+            position: null
         });
 
-        // Обновляем сессию, чтобы в меню отобразился новый счетчик (1/4, 2/4...)
+        // Обновляем сессию, чтобы в меню отобразился новый счётчик (1/4, 2/4...)
         ctx.session.message = message;
 
         // Сохраняем связку в БД
@@ -106,20 +125,20 @@ export default async function addingMedia(ctx: MyContext) {
         // 5. Финал
         await sleep(250);
         await editMessage(ctx, true, await ServerManager.restartProcessOrNot(ctx.session.sendout?.name!, true));
-        
+
         // Сбрасываем состояние ТОЛЬКО после успешного добавления
         utils.common.resetSessionStates(ctx.session);
     } catch (error) {
         console.error("Ошибка при сохранении медиа:", error);
         utils.common.resetSessionStates(ctx.session);
-        await editMessage(ctx, false);
+        await editMessage(ctx, false, undefined, 'format');
     }
 };
 
 // Редактирование сообщения
-async function editMessage(ctx: MyContext, validate: boolean, result?: boolean) {
+async function editMessage(ctx: MyContext, validate: boolean, result?: boolean, reason?: MediaErrorReason) {
     const res = result ? result : false;
-    const menu = menuAddingMedia(ctx, validate, res);
+    const menu = menuAddingMedia(ctx, validate, res, reason);
 
     try {
         await ctx.api.editMessageText(ctx.chatId!, ctx.session.other.ids.idForUpdateMessageFromState,
@@ -128,7 +147,7 @@ async function editMessage(ctx: MyContext, validate: boolean, result?: boolean) 
             parse_mode: "MarkdownV2"
         });
     } catch (error) {
-        // ✅ Игнорируем ошибку, если текст сообщения не изменился (спасает от зависания при спаме)
+        // ✅ Игнорируем ошибку, если текст не изменился (спасает от зависания при спаме)
         if (!(error instanceof Error && error.message.includes('message is not modified'))) {
             console.error("Ошибка при редактировании сообщения:", error);
         }
@@ -151,13 +170,15 @@ function isDocumentAllowed(msg: Message): boolean {
     return utils.local.isSupportedMediaType(mimeType);
 }
 
-// Валидация: размер + mime
-function validateMedia(mediaData: MediaValidationData): boolean {
+// Валидация: размер + mime. Возвращает код причины или null
+function validateMedia(mediaData: MediaValidationData): MediaErrorReason | null {
     if (mediaData.fileSize && mediaData.fileSize > consts.media.maxSizeFile) {
-        return false;
+        return 'size';
     }
-    if (mediaData.mimeType && !utils.local.isSupportedMediaType(mediaData.mimeType)) return false;
-    return true;
+    if (mediaData.mimeType && !utils.local.isSupportedMediaType(mediaData.mimeType)) {
+        return 'type';
+    }
+    return null;
 }
 
 // Получение данных о медиа

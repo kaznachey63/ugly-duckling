@@ -6,7 +6,7 @@ import format from '@utils/formatting';
 /**
  * Результат генерации текста
  */
-export default function generatingText(ctx: MyContext, result: string): Menu<InlineKeyboard> {
+function generatingText(ctx: MyContext, result: string): Menu<InlineKeyboard> {
     const text = [
         ctx.t("handlers.states.generatingText.result") + '\n',
         result,
@@ -18,4 +18,24 @@ export default function generatingText(ctx: MyContext, result: string): Menu<Inl
         .text(ctx.t("utils.shared.buttons.back"), `mainCreateText:${ctx.session.sendout.id}`);
     ;
     return { text: format.escapeMarkdown(text), keyboard }
-};
+}
+
+/**
+ * Ошибка: сгенерированный текст превышает лимит
+ */
+function length(ctx: MyContext): Menu<InlineKeyboard> {
+    const text = [
+        ctx.t("handlers.states.generatingText.length"),
+        ctx.t("handlers.states.generatingText.pathChoose", { call: ctx.session.sendout.call, menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet") }),
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t("utils.shared.buttons.back"), `mainCreateText:${ctx.session.sendout.id}`);
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
+export default {
+    generatingText,
+    length,
+}

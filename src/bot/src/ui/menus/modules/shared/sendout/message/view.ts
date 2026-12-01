@@ -34,11 +34,17 @@ function main(
         .text(ctx.t("modules.shared.sendout.view.message.view.main.buttons.updateText"), `updateText:${sendoutId}#${message.id}`).style("primary")
         .text(ctx.t("utils.shared.buttons.remove"), `removeMessage:${sendoutId}#${message.id}`).style("danger").row();
 
+    const canAddMedia = (message.caption?.length ?? 0) <= constants.media.maxCharsCaption;
+
     if (mediaCount > 0 && mediaCount < 4) {
-        keyboard.text(ctx.t("modules.shared.sendout.view.message.view.main.buttons.addMedia"), `addMedia:${sendoutId}#${message.id}`).style("success")
-               .text(ctx.t("modules.shared.sendout.view.message.view.main.buttons.clearAllMedia"), `clearAllMedia:${sendoutId}#${message.id}`).style("danger").row();
+        if (canAddMedia) {
+            keyboard.text(ctx.t("modules.shared.sendout.view.message.view.main.buttons.addMedia"), `addMedia:${sendoutId}#${message.id}`).style("success");
+        }
+        keyboard.text(ctx.t("modules.shared.sendout.view.message.view.main.buttons.clearAllMedia"), `clearAllMedia:${sendoutId}#${message.id}`).style("danger").row();
     } else if (mediaCount === 0) {
-        keyboard.text(ctx.t("modules.shared.sendout.view.message.view.main.buttons.addMedia"), `addMedia:${sendoutId}#${message.id}`).style("success").row();
+        if (canAddMedia) {
+            keyboard.text(ctx.t("modules.shared.sendout.view.message.view.main.buttons.addMedia"), `addMedia:${sendoutId}#${message.id}`).style("success").row();
+        }
     } else if (mediaCount === 4) {
         keyboard.text(ctx.t("modules.shared.sendout.view.message.view.main.buttons.clearAllMedia"), `clearAllMedia:${sendoutId}#${message.id}`).style("danger").row();
     }

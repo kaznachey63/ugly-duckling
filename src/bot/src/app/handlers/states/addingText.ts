@@ -9,7 +9,7 @@ import shared from './shared';
 
 export default async function addingText(ctx: MyContext) {
     let menu;
-    if (!shared.validateText(ctx.message?.text?.trim()!)) {
+    if (!shared.validateText(ctx.message?.text?.trim()!) || !shared.validateTextLength(ctx.message?.text?.trim()!)) {
         menu = menuAddingText(ctx, false, false);
     }
     else {

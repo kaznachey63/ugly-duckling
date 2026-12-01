@@ -4,7 +4,7 @@ import constants from '@common/constants';
 
 export type ImportKind = 'message' | 'schedule';
 
-export type ImportErrorReason = 'type' | 'size' | 'noCron' | 'empty';
+export type ImportErrorReason = 'type' | 'size' | 'noCron' | 'empty' | 'length';
 
 /**
  * Ошибка невалидного ввода (можно сразу прислать другой файл)
@@ -139,6 +139,10 @@ function parseMessages(file: ImportFile): string[] {
     }
 
     flush();
+
+    if (items.some(item => item.length > constants.message.maxCharsWithoutPremium)) {
+        throw new ImportError('length', 'Сообщение превышает лимит символов');
+    }
 
     return items;
 }
