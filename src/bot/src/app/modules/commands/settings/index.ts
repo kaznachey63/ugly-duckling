@@ -5,7 +5,6 @@ import helpComposer from './features/help';
 import aboutComposer from './features/about';
 import ideaComposer from './features/idea';
 import languageComposer from './features/language';
-import common from '@utils/common';
 
 const settingsComposer = new Composer<MyContext>();
 
@@ -30,7 +29,6 @@ settingsComposer.command('settings', async (ctx: MyContext) => {
 
 settingsComposer.callbackQuery('mainSettings', async (ctx: MyContext) => {
     try {
-        common.resetSessionStates(ctx.session);
         const menu = menuSettings(ctx);
         try {
             await ctx.editMessageText(menu.text, {

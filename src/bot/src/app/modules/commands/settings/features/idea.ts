@@ -2,11 +2,13 @@ import { Composer } from 'grammy';
 import type { MyContext } from '@shared/types/SessionData';
 import menuIdea from '@menus/modules/commands/settings/idea';
 import db from '@shared/db';
+import common from '@utils/common';
 
 const ideaComposer = new Composer<MyContext>();
 
 ideaComposer.callbackQuery('mainIdea', async (ctx: MyContext) => {
     try {
+        common.resetSessionStates(ctx.session);
         const lastMessageId = await db.general.getIdeaLastMessageId();
         const menu = menuIdea.main(ctx, lastMessageId);
         await ctx.editMessageText(menu.text, {
