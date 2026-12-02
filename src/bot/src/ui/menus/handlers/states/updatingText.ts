@@ -11,7 +11,7 @@ function updatingText(ctx: MyContext, result: boolean, validate: boolean, reason
     const text = [
         ctx.t("handlers.states.updatingText.path", { call: ctx.session.sendout.call, menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet") })
     ];
-    const keyboard = new InlineKeyboard().text(ctx.t("utils.shared.buttons.back"), `mainMessage:${ctx.session.sendout.id}`);
+    const keyboard = new InlineKeyboard().text(ctx.t("utils.shared.buttons.back"), `viewMessage:${ctx.session.sendout.id}#${ctx.session.message.position}-none`);
 
     if (!validate) {
         const reasonKey = `handlers.states.updatingText.invalid.${reason ?? 'format'}`;
