@@ -1,0 +1,86 @@
+# AGENTS.md
+
+Инструкции для ИИ-агента, работающего в этом репозитории (Telegram-бот рассылок «Гадкий утёнок», монорепо: bot / parser / sendout).
+
+## Как себя вести
+- Отвечай по-русски, кратко и по делу.
+- Коммить изменения **после каждого этапа/фичи**, `git push` — только по явной просьбе (по умолчанию не пушить).
+- Не трогай «ядро» sendout без прямого запроса (пользователь против защит в ядре).
+- Перед коммитом нормализуй переводы строк в LF (`sed -i 's/\r$//' <файлы>`), `.gitattributes` уже `* text=auto eol=lf`.
+- Не выдумывай ссылки/данные: если нужна реальная ссылка (напр. telegra.ph) — вставь плейсхолдер и явно пометь как TODO.
+
+## Сборка и запуск
+- Сборка/генерация Prisma **не работают в WSL** (Windows-бинарники tsx/esbuild/tsc). Сборку запускает пользователь на Windows:
+  ```
+  npx prisma generate        # БЕЗ dotenvx — generate не ходит в БД
+  pnpm build:bot
+  pnpm build:parser
+  pnpm build:sendout
+  ```
+- Dev: `pnpm dev:bot`, `pnpm dev:parser`, `pnpm dev:sendout` (через dotenvx).
+- `.env` зашифрован (dotenvx), `.env.keys` локальный. `DATABASE_URL` — в `.env`.
+
+## База данных / Prisma
+- Схема: `prisma/schema.prisma`, клиент генерится в `src/shared/db/generated`.
+- Владелец всех таблиц и БД — роль `ugly-duckling`; `kaznachey`/`postgres` — суперпользователи для админки.
+- Настроены `default privileges`: новые таблицы/секвенсы, созданные `kaznachey`/`postgres`, автоматически отдают полные права `ugly-duckling` (глобально по БД, все схемы). Views/matviews покрыты `on tables`; functions — `on functions` при необходимости.
+- `prisma db pull` / `migrate` требуют `DATABASE_URL` (dotenvx). `prisma generate` — нет.
+- Репозитории БД: `src/shared/db/repositories/*.ts`, регистрируются в `src/shared/db/index.ts`. Типы — из `@shared/types/DataBase` / `@shared/db/generated/client`.
+
+## Структура
+- `src/bot/src/ui/menus/...` — меню (текст + `InlineKeyboard`), возвращают `Menu<InlineKeyboard>`.
+- `src/bot/src/app/modules/...` — хендлеры (callbackQuery/composer).
+- `src/parser/src` — парсер чатов (Telegram), пишет в `db.chat`.
+- `src/sendout` — ядро рассылки.
+- Локали: `assets/bot/i18n/locales/ru.json` (обновляем только ru; остальные 56 — отложены).
+
+## Конвенции кода
+- Текст меню: `format.escapeMarkdown(...)`; пути — `[📍 Путь: … → *Текущий экран*]` (жирным — только текущий экран).
+- Кнопки: `.style("success"|"danger"|"primary")`; эмодзи в подписях.
+- Пагинация «как у сообщений»: стрелки ⬅/➡ + кнопка `n/total` → сетка номеров; быстрый переход.
+- Не хардкодь числа-лимиты — бери из `constants`.
+- Состояние — в `session.state` (единый источник), не дробить по разным местам.
+
+## Текущая задача (этап A + B)
+
+### A. Стоп-слова парсера → БД
+1. Репозиторий `src/shared/db/repositories/stopword.ts`: `get()`, `getByType('include'|'blacklist')`, `insert(list)`, `clear()`. Зарегистрировать в `db/index.ts`.
+   - Модели: `stopword_type(id, code unique)` (code: `include`/`blacklist`, id 1/2), `stopword(id, word, type_id FK)`.
+2. Сид слов в БД (выполняет пользователь) — см. `INSERT` ниже.
+3. `src/parser/src/helpers.ts`: убрать `import maps`, читать `db.stopword.getByType('include'|'blacklist')` вместо `maps.*`.
+4. Удалить `src/parser/src/maps.ts`.
+
+Сид:
+```sql
+insert into stopword (word, type_id) values
+('недвиж',1),('соч',1),('юг',1),('адлер',1),('краснодар',1),
+('лиды',2),('экслюзив',2),('лнр',2),('днр',2),('стрим',2),
+('законная недвижимость сочи',2),('пхукет',2),('таиланд',2),('bodrogram',2),
+('барахолка',2),('маркет',2),('жить',2),('шабашк',2),('ии',2),
+('работа',2),('мойдом',2),('svetakvartira',2),('отдых',2),('донецк',2),
+('радар',2),('ашурова',2),('афиша',2),('СОЧИ | КРАСНАЯ ПОЛЯНА ЧАТ',2),
+('объявления ',2),('дпс',2);
+```
+
+### B. Раздел «Группы» (`panel/data/chat`)
+1. `ui/.../data/chat/main.ts` — раскладка:
+   ```
+   [🔁 Обновить] [🗑 Очистить]
+   [🏷 Стоп-слова] [👁 Просмотреть]   ← «Просмотреть» только если amountOfChats > 0
+   [🔙 Назад]
+   ```
+2. Новый `ui/.../data/chat/view.ts` — просмотр чатов, пагинация 5/стр (url-кнопки: подпись=`title`, url=`link`), ⬅/➡, `n/total` → сетка страниц, «Назад» → `mainChat`.
+3. Новый `ui/.../data/chat/stopwords.ts` — `[✅ Включённые] [⛔ Исключённые]` + «Назад»; обе кнопки — заглушка «ℹ В разработке».
+4. Хендлеры в `app/.../data/chat/index.ts`: `stopwordsMenu`, `viewChats:<page>`, `viewChatsPages:<current>`, `stopwordsInclude`/`stopwordsExclude` (заглушка).
+5. `ru.json` — подписи/пути новых экранов (короткие метки), `utils.shared.buttons.view` = «👁 Просмотреть» уже есть.
+
+### Проверка
+- Парсер: `db.stopword.getByType` отдаёт слова, фильтрация чатов как раньше.
+- Бот: «Группы» → «Просмотреть» (5/стр, url-кнопки), «Стоп-слова» → заглушки → «Назад».
+- Коммиты — по этапам, без push.
+
+## Запрещено
+- Пушить без просьбы.
+- Править sendout-ядро без запроса.
+- Обновлять не-ru локали.
+- Использовать `ctx.editMessageText` с 4 аргументами (нужно `ctx.api.editMessageText(...)`).
