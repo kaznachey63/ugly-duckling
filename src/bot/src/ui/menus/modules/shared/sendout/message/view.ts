@@ -75,21 +75,20 @@ function main(
 }
 
 // сообщения
-function removeMessage(ctx: MyContext, result: boolean): Menu<InlineKeyboard> {
+function removeMessage(ctx: MyContext, result: boolean, backCallback: string): Menu<InlineKeyboard> {
     const text = [
         ctx.t("modules.shared.sendout.view.message.view.text.remove.path", { call: ctx.session.sendout.call, menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet") })
     ];
     const keyboard = new InlineKeyboard();
-    
+
     if (result) {
         text.unshift(ctx.t("modules.shared.sendout.view.message.view.text.remove.success"));
-        keyboard.text(ctx.t("utils.shared.buttons.back"), `mainMessage:${ctx.session.sendout.id}`);
     }
     else {
         text.unshift(ctx.t("modules.shared.sendout.view.message.view.text.remove.error"));
-        keyboard.text(ctx.t("utils.shared.buttons.back"), `mainMessage:${ctx.session.sendout.id}`);
     }
-    
+    keyboard.text(ctx.t("utils.shared.buttons.back"), backCallback);
+
     return { text: format.escapeMarkdown(text.join('\n\n')), keyboard }
 }
 

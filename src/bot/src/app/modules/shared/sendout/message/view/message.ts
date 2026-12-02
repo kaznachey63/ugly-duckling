@@ -1,7 +1,6 @@
 import db from '@shared/db';
 import { Composer } from 'grammy';
 import menuView from '@menus/modules/shared/sendout/message/view';
-import menuMessage from '@menus/modules/shared/sendout/message/main';
 import { ServerManager } from "@common/services/ServerManager";
 import type { MyContext } from '@shared/types/SessionData';
 import common from '@utils/common';
@@ -19,42 +18,36 @@ messageComposer.callbackQuery(/^removeMessage:/, async (ctx: MyContext) => {
 
     const before = await db.message.getMessages(sendoutId);
     const deletedIndex = before.findIndex(m => m.id === messageId);
+    const deletedPosition = before[deletedIndex]?.position ?? 0;
 
     await db.message.remove(messageId);
-    await ServerManager.restartProcessOrNot(ctx.session.sendout.name!, true);
 
     const after = await db.message.getMessages(sendoutId);
+    const removed = !after.some(m => m.id === messageId);
 
-    // Не осталось сообщений — главное меню (только «Создать»)
-    if (!after.length) {
-        const menu = menuMessage(ctx, 0, false);
-        await ctx.editMessageText(menu.text, {
-            reply_markup: menu.keyboard,
-            parse_mode: "MarkdownV2"
-        });
-        return;
+    let backCallback: string;
+
+    if (removed) {
+        await ServerManager.restartProcessOrNot(ctx.session.sendout.name!, true);
+
+        if (!after.length) {
+            // Сообщений не осталось — главное меню
+            backCallback = `mainMessage:${sendoutId}`;
+        }
+        else {
+            // Просмотр сообщения с индексом (удалённый − 1)
+            let targetIndex = deletedIndex - 1;
+            if (targetIndex < 0) targetIndex = 0;
+            if (targetIndex > after.length - 1) targetIndex = after.length - 1;
+            backCallback = `viewMessage:${sendoutId}#${after[targetIndex]!.position}-none`;
+        }
+    }
+    else {
+        // Не удалось удалить — возврат на просмотр того сообщения
+        backCallback = `viewMessage:${sendoutId}#${deletedPosition}-none`;
     }
 
-    // Переходим на просмотр сообщения с индексом (удалённый − 1)
-    let targetIndex = deletedIndex - 1;
-    if (targetIndex < 0) targetIndex = 0;
-    if (targetIndex > after.length - 1) targetIndex = after.length - 1;
-
-    const target = after[targetIndex]!;
-    ctx.session.message = target;
-
-    const prevPosition = targetIndex > 0 ? after[targetIndex - 1]!.position : null;
-    const nextPosition = targetIndex < after.length - 1 ? after[targetIndex + 1]!.position : null;
-
-    const menu = menuView.main(
-        ctx,
-        after.length,
-        targetIndex + 1,
-        prevPosition!,
-        nextPosition!,
-        target.position
-    );
-
+    const menu = menuView.removeMessage(ctx, removed, backCallback);
     await ctx.editMessageText(menu.text, {
         reply_markup: menu.keyboard,
         parse_mode: "MarkdownV2"
