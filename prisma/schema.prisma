@@ -1,9 +1,9 @@
 generator client {
   provider               = "prisma-client"
   output                 = "../src/shared/db/generated"
-  moduleFormat           = "esm"
   generatedFileExtension = "ts"
   importFileExtension    = "ts"
+  moduleFormat           = "esm"
 }
 
 datasource db {
@@ -142,4 +142,17 @@ model auth_limit {
   failed_attempts Int?      @default(0)
   blocked_until   DateTime? @db.Timestamp(6)
   last_attempt_at DateTime? @default(now()) @db.Timestamp(6)
+}
+
+model stopword {
+  id            Int           @id @default(autoincrement())
+  word          String
+  type_id       Int
+  stopword_type stopword_type @relation(fields: [type_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model stopword_type {
+  id       Int        @id @default(autoincrement())
+  code     String     @unique
+  stopword stopword[]
 }

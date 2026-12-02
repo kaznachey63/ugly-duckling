@@ -5,6 +5,8 @@
   "scripts": {
     "dotenv:encrypt": "dotenvx encrypt",
     "dotenv:decrypt": "dotenvx decrypt",
+    "prisma:schema": "npx dotenvx run -- npx prisma db pull",
+    "prisma:generate": "npx prisma generate",
     "dev:bot": "dotenvx run -- tsx --tsconfig src/bot/tsconfig.json src/bot/src/app/core/index.ts",
     "dev:parser": "dotenvx run -- tsx --tsconfig src/parser/tsconfig.json src/parser/src/core/index.ts",
     "dev:sendout": "dotenvx run -- tsx --tsconfig src/sendout/tsconfig.json src/sendout/src/core/index.ts",
