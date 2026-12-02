@@ -102,7 +102,7 @@ function updateText(ctx: MyContext): Menu<InlineKeyboard> {
 
     const keyboard = new InlineKeyboard()
         .url(ctx.t("utils.shared.buttons.instruction"), constants.link.instruction.text.update).row()
-        .text(ctx.t("utils.shared.buttons.back"), `mainMessage:${ctx.session.sendout.id}#${ctx.session.message.position}`);
+        .text(ctx.t("utils.shared.buttons.back"), `viewMessage:${ctx.session.sendout.id}#${ctx.session.message.position}-none`);
     return { text: format.escapeMarkdown(text), keyboard }
 }
 

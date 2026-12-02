@@ -9,16 +9,6 @@ import type { Prisma } from '@shared/db/generated/client';
 import shared from './shared';
 
 export default async function updatingText(ctx: MyContext) {
-    // Пока висит подтверждение удаления медиа — игнорируем новый ввод, показываем подтверждение снова
-    if (ctx.session.pendingText) {
-        const menu = menuUpdatingText.confirmMedia(ctx, ctx.session.pendingText.caption.length);
-        await ctx.api.editMessageText(ctx.chatId!, ctx.session.other.ids.idForUpdateMessageFromState, menu.text, {
-            reply_markup: menu.keyboard,
-            parse_mode: "MarkdownV2"
-        });
-        return;
-    }
-
     let menu;
     const text = ctx.message?.text?.trim()!;
 
@@ -27,12 +17,15 @@ export default async function updatingText(ctx: MyContext) {
     else {
         const hasMedia = (ctx.session.message?.media?.length ?? 0) > 0;
 
-        // Медиа + подпись > 1024: нужен выбор (удалить медиа и изменить / отмена)
+        // Медиа + подпись > 1024: сохраняем черновик и показываем подтверждение.
+        // updatingText выключаем, чтобы ввод больше не перехватывался (сообщения игнорируются).
         if (hasMedia && text.length > constants.media.maxCharsCaption) {
             ctx.session.pendingText = {
                 caption: text,
                 entities: ctx.message?.entities as unknown as Prisma.JsonArray,
             };
+            ctx.session.state.updatingText = false;
+
             menu = menuUpdatingText.confirmMedia(ctx, text.length);
 
             await ctx.api.editMessageText(ctx.chatId!, ctx.session.other.ids.idForUpdateMessageFromState, menu.text, {

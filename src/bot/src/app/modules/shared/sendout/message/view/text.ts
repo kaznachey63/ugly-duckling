@@ -42,18 +42,15 @@ textComposer.callbackQuery(/^confirmUpdateText:(\d+)-(yes|no)$/, async (ctx: MyC
     const action = ctx.callbackQuery!.data!.split('-')[1];
 
     if (action === 'no') {
-        // Отмена: возвращаемся к вводу текста
+        // Отмена: текст не изменён
         ctx.session.pendingText = null;
-        ctx.session.state.updatingText = true;
+        common.resetSessionStates(ctx.session);
 
-        const menu = menuView.updateText(ctx);
-        const msg = await ctx.editMessageText(menu.text, {
+        const menu = menuUpdatingText.notChanged(ctx);
+        await ctx.api.editMessageText(ctx.chatId!, ctx.session.other.ids.idForUpdateMessageFromState, menu.text, {
             reply_markup: menu.keyboard,
             parse_mode: "MarkdownV2"
         });
-        if (typeof msg !== "boolean" && "message_id" in msg) {
-            ctx.session.other.ids.idForUpdateMessageFromState = msg.message_id;
-        }
         return;
     }
 
@@ -78,7 +75,7 @@ textComposer.callbackQuery(/^confirmUpdateText:(\d+)-(yes|no)$/, async (ctx: MyC
         const menu = menuUpdatingText.updatingText(ctx, await ServerManager.restartProcessOrNot(ctx.session.sendout.name!, true), true);
         common.resetSessionStates(ctx.session);
 
-        await ctx.editMessageText(ctx.chatId!, ctx.session.other.ids.idForUpdateMessageFromState, menu.text, {
+        await ctx.api.editMessageText(ctx.chatId!, ctx.session.other.ids.idForUpdateMessageFromState, menu.text, {
             reply_markup: menu.keyboard,
             parse_mode: "MarkdownV2"
         });
@@ -88,7 +85,7 @@ textComposer.callbackQuery(/^confirmUpdateText:(\d+)-(yes|no)$/, async (ctx: MyC
         common.resetSessionStates(ctx.session);
 
         const menu = menuUpdatingText.updatingText(ctx, false, false);
-        await ctx.editMessageText(ctx.chatId!, ctx.session.other.ids.idForUpdateMessageFromState, menu.text, {
+        await ctx.api.editMessageText(ctx.chatId!, ctx.session.other.ids.idForUpdateMessageFromState, menu.text, {
             reply_markup: menu.keyboard,
             parse_mode: "MarkdownV2"
         });

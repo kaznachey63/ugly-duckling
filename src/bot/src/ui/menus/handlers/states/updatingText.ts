@@ -51,7 +51,26 @@ function confirmMedia(ctx: MyContext, length: number): Menu<InlineKeyboard> {
     return { text, keyboard };
 }
 
+/**
+ * Текст не изменён (пользователь отказался удалять медиа)
+ */
+function notChanged(ctx: MyContext): Menu<InlineKeyboard> {
+    const text = [
+        ctx.t("handlers.states.updatingText.notChanged.title"),
+        ctx.t("handlers.states.updatingText.notChanged.path", {
+            call: ctx.session.sendout.call,
+            menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet"),
+        }),
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t("utils.shared.buttons.back"), `viewMessage:${ctx.session.sendout.id}#${ctx.session.message.position}-none`);
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
 export default {
     updatingText,
     confirmMedia,
+    notChanged,
 };
