@@ -1,5 +1,5 @@
 import { TelegramClient } from "telegram";
-import maps from "./maps";
+import db from "@shared/db";
 import type { Chat, Sendout } from "@shared/types/DataBase"
 import prompts from 'prompts';
 import { StringSession } from "telegram/sessions/index.js"
@@ -15,6 +15,10 @@ function getChatLink(id: any, username: any): string {
 
 async function chatsFromClient(client: TelegramClient): Promise<Chat[]> {
     const dialogs = await client.getDialogs();
+
+    const includeKeywords = await db.stopword.getByType('include');
+    const blacklistPhrases = await db.stopword.getByType('blacklist');
+
     // console.log(`Найдено чатов: ${dialogs.length}`);
     const safeChats = dialogs.reduce((acc: any, dialog: any) => {
         if (!dialog.id?.toString().startsWith("-100")) return acc;
@@ -22,8 +26,8 @@ async function chatsFromClient(client: TelegramClient): Promise<Chat[]> {
         const title = (dialog.title || dialog.name || "Без названия").toLowerCase();
 
         // Пропускаем, если нет ключевых слов ИЛИ есть чёрные фразы
-        if (!maps.INCLUDE_KEYWORDS.some((kw: any) => title.includes(kw)) ||
-            maps.BLACKLIST_PHRASES.some((phrase: any) => title.includes(phrase))) {
+        if (!includeKeywords.some((kw: any) => title.includes(kw)) ||
+            blacklistPhrases.some((phrase: any) => title.includes(phrase))) {
             return acc;
         }
 

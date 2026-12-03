@@ -64,3 +64,5 @@ export type Credential = Prisma.credentialGetPayload<{}>;
 export type Role = Prisma.roleGetPayload<{}>;
 export type Chat = Partial<Prisma.chatGetPayload<{}>>;
 export type AuthLimit = Partial<Prisma.auth_limitGetPayload<{}>>;
+export type Stopword = Partial<Prisma.stopwordGetPayload<{}>>;
+export type StopwordType = Partial<Prisma.stopword_typeGetPayload<{}>>;
