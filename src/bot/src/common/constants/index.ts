@@ -89,6 +89,10 @@ const server = {
     timeout: 30
 }
 
+const chat = {
+    perPage: 5
+}
+
 const chart = {
     datalabels: {
         color: '#fff',
@@ -200,6 +204,7 @@ export default {
     media,
     chart,
     server,
+    chat,
     adminData,
     allowLanguages,
     roles,
