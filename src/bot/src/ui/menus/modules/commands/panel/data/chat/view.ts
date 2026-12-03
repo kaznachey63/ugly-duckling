@@ -16,7 +16,7 @@ function main(ctx: MyContext, chats: Chat[], page: number): Menu<InlineKeyboard>
     const slice = chats.slice(current * perPage, current * perPage + perPage);
 
     const text = [
-        ctx.t("modules.commands.panel.data.chat.view.title", { page: current + 1, total: totalPages }),
+        ctx.t("modules.commands.panel.data.chat.view.title"),
         ctx.t("modules.commands.panel.data.chat.view.path")
     ].join('\n\n');
 

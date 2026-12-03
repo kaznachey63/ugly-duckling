@@ -19,9 +19,9 @@ export default function main(ctx: MyContext, amountOfChats: number): Menu<Inline
         keyboard.text(ctx.t("utils.shared.buttons.clear"), "clearChats").style("danger");
     }
     keyboard.row();
-    keyboard.text(ctx.t("modules.commands.panel.data.chat.main.buttons.stopwords"), "stopwordsMenu").style("primary");
+    keyboard.text(ctx.t("modules.commands.panel.data.chat.main.buttons.stopwords"), "stopwordsMenu");
     if (amountOfChats > 0) {
-        keyboard.text(ctx.t("utils.shared.buttons.view"), "viewChatsPage:0");
+        keyboard.text(ctx.t("utils.shared.buttons.view"), "viewChatsPage:0").style("primary");
     }
     keyboard.row().text(ctx.t("utils.shared.buttons.back"), "mainData");
     return { text: format.escapeMarkdown(text), keyboard }
