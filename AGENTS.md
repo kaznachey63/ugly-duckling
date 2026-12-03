@@ -20,6 +20,16 @@
 - Dev: `pnpm dev:bot`, `pnpm dev:parser`, `pnpm dev:sendout` (через dotenvx).
 - `.env` зашифрован (dotenvx), `.env.keys` локальный. `DATABASE_URL` — в `.env`.
 
+## Push / синк из WSL (проверено)
+- Прямой `git push` из WSL **не работает**: `~/.git-credentials` пустой, `gh` не авторизован (в `hosts.yml` нет `oauth_token`), env-токена нет. Ошибка: `could not read Username for 'https://github.com'`.
+- Репозиторий лежит на диске `C:`, поэтому пуш идёт через **Windows-й `git.exe`** — у него доступ к Windows Credential Manager:
+  ```
+  "/mnt/c/Program Files/Git/cmd/git.exe" -C 'C:\Users\kaznachey\Desktop\develop\telegram-projects\ugly-duckling' push origin main
+  ```
+- Как найти `git.exe`: `which git.exe` или `ls "/mnt/c/Program Files/Git/cmd/git.exe"`.
+- Проверка синка: `git status -sb` (должно быть `## main...origin/main` без ahead/behind).
+- Статус CI-ранов через `gh` не проверить (не авторизован). Windows-`gh`: `/mnt/c/Users/kaznachey/bin/gh`, но нужен `GH_TOKEN`.
+
 ## База данных / Prisma
 - Схема: `prisma/schema.prisma`, клиент генерится в `src/shared/db/generated`.
 - Владелец всех таблиц и БД — роль `ugly-duckling`; `kaznachey`/`postgres` — суперпользователи для админки.
