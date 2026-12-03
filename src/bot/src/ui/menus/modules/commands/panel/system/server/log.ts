@@ -8,7 +8,7 @@ import constants from '@common/constants';
 /**
  * Меню раздела Логи
  */
-export default function log(ctx: MyContext, log: string): Menu<InlineKeyboard> {
+function main(ctx: MyContext, log: string): Menu<InlineKeyboard> {
     const logSort = ctx.session.server.logSort;
     const pages = buildLogPages(ctx, log, logSort);
     const page = Math.max(0, Math.min(ctx.session.server.logPage ?? 0, pages.length - 1));
@@ -17,6 +17,33 @@ export default function log(ctx: MyContext, log: string): Menu<InlineKeyboard> {
         text:utils.formatting.escapeMarkdown(pages[page]!),
         keyboard: buildLogKeyboard(ctx, page, pages.length, logSort)
     };
+}
+
+/**
+ * Сетка страниц лога для быстрого перехода
+ */
+function pages(ctx: MyContext, log: string): Menu<InlineKeyboard> {
+    const logSort = ctx.session.server.logSort;
+    const totalPages = buildLogPages(ctx, log, logSort).length;
+
+    const text = [
+        ctx.t("modules.commands.panel.system.server.process.control.log.pagination.title"),
+        ctx.t("modules.commands.panel.system.server.process.control.log.pagination.path", {
+            processType: ctx.t(`utils.processType.${ctx.session.server.processType}`),
+            processName: ctx.session.server.processName
+        })
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard();
+
+    for (let i = 0; i < totalPages; i++) {
+        if (i % 5 == 0) keyboard.row();
+        keyboard.text((i + 1).toString(), `logPage-${i}`);
+    }
+
+    keyboard.row().text(ctx.t("utils.shared.buttons.back"), "mainLog");
+
+    return { text: utils.formatting.escapeMarkdown(text), keyboard };
 }
 
 function splitTextByLimit(text: string, limit: number): string[] {
@@ -127,3 +154,8 @@ function buildLogKeyboard(ctx: MyContext, page: number, totalPages: number, logS
 
     return keyboard;
 }
+
+export default {
+    main,
+    pages
+};

@@ -146,8 +146,8 @@ function chatsGrid(ctx: MyContext, current: number): Menu<InlineKeyboard> {
     });
 
     const text = [
-        ctx.t("modules.shared.sendout.view.statistic.selective.targetDate.chats.pagesTitle"),
-        ctx.t("modules.shared.sendout.view.statistic.selective.targetDate.chats.pagesPath", {
+        ctx.t("modules.shared.sendout.view.statistic.selective.targetDate.chats.pagination.title"),
+        ctx.t("modules.shared.sendout.view.statistic.selective.targetDate.chats.pagination.path", {
             call: ctx.session.sendout.call,
             menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet"),
             date: date

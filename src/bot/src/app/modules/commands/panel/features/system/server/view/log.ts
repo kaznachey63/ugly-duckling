@@ -12,7 +12,7 @@ logComposer.callbackQuery("mainLog", async (ctx: MyContext) => {
 
         const logs = await ServerManager.getLogsByProcessName(ctx.session.server.processName);        
 
-        const menu = menuLog(ctx, logs);
+        const menu = menuLog.main(ctx, logs);
 
         await ctx.editMessageText(menu.text, {
             parse_mode: 'MarkdownV2',
@@ -31,7 +31,7 @@ logComposer.callbackQuery(/^sortLog-/, async (ctx: MyContext) => {
         ctx.session.server.logSort = ctx.callbackQuery?.data?.split('-')[1] as LogSortType;
         const logs = await ServerManager.getLogsByProcessName(ctx.session.server.processName);
 
-        const menu = menuLog(ctx, logs);
+        const menu = menuLog.main(ctx, logs);
 
         await ctx.editMessageText(menu.text, {
             parse_mode: 'MarkdownV2',
@@ -49,7 +49,7 @@ logComposer.callbackQuery(/^logPage-(\d+)$/, async (ctx: MyContext) => {
 
         const logs = await ServerManager.getLogsByProcessName(ctx.session.server.processName);
 
-        const menu = menuLog(ctx, logs);
+        const menu = menuLog.main(ctx, logs);
 
         await ctx.editMessageText(menu.text, {
             parse_mode: 'MarkdownV2',
@@ -58,6 +58,22 @@ logComposer.callbackQuery(/^logPage-(\d+)$/, async (ctx: MyContext) => {
         });
     } catch (error) {
         console.error("Ошибка в logPage", error);
+    }
+});
+
+logComposer.callbackQuery("logInfo", async (ctx: MyContext) => {
+    try {
+        const logs = await ServerManager.getLogsByProcessName(ctx.session.server.processName);
+
+        const menu = menuLog.pages(ctx, logs);
+
+        await ctx.editMessageText(menu.text, {
+            parse_mode: 'MarkdownV2',
+            reply_markup: menu.keyboard,
+            link_preview_options: { is_disabled: true }
+        });
+    } catch (error) {
+        console.error("Ошибка в logInfo", error);
     }
 });
 

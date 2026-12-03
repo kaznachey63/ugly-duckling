@@ -50,8 +50,8 @@ function pages(ctx: MyContext, chats: Chat[], current: number): Menu<InlineKeybo
     const totalPages = Math.max(1, Math.ceil(chats.length / perPage));
 
     const text = [
-        ctx.t("modules.commands.panel.data.chat.view.pagesTitle"),
-        ctx.t("modules.commands.panel.data.chat.view.pagesPath")
+        ctx.t("modules.commands.panel.data.chat.view.pagination.title"),
+        ctx.t("modules.commands.panel.data.chat.view.pagination.path")
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard();
