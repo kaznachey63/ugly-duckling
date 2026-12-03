@@ -23,7 +23,7 @@ selectiveStatisticsComposer.callbackQuery(/^viewChats:/, async (ctx: MyContext) 
         const resultId = Number(ctx.callbackQuery?.data!.split('#')[1]);
         ctx.session.result = await db.result.getById(resultId);
 
-        const menu = menuStatistic.chats(ctx);
+        const menu = menuStatistic.chats(ctx, 0);
         await ctx.editMessageText(menu.text, {
             parse_mode: 'MarkdownV2',
             reply_markup: menu.keyboard
@@ -32,6 +32,38 @@ selectiveStatisticsComposer.callbackQuery(/^viewChats:/, async (ctx: MyContext) 
         console.error('Ошибка в viewChats:', error);
     } finally {
 
+    }
+});
+
+selectiveStatisticsComposer.callbackQuery(/^statChatsPage:/, async (ctx: MyContext) => {
+    try {
+        const rest = ctx.callbackQuery?.data!.split(':')[1]!;
+        const [, resultId, page] = rest.split('#').map(Number);
+        ctx.session.result = await db.result.getById(resultId);
+
+        const menu = menuStatistic.chats(ctx, page);
+        await ctx.editMessageText(menu.text, {
+            parse_mode: 'MarkdownV2',
+            reply_markup: menu.keyboard
+        });
+    } catch (error) {
+        console.error('Ошибка в statChatsPage:', error);
+    }
+});
+
+selectiveStatisticsComposer.callbackQuery(/^statChatsGrid:/, async (ctx: MyContext) => {
+    try {
+        const rest = ctx.callbackQuery?.data!.split(':')[1]!;
+        const [, resultId, current] = rest.split('#').map(Number);
+        ctx.session.result = await db.result.getById(resultId);
+
+        const menu = menuStatistic.chatsGrid(ctx, current);
+        await ctx.editMessageText(menu.text, {
+            parse_mode: 'MarkdownV2',
+            reply_markup: menu.keyboard
+        });
+    } catch (error) {
+        console.error('Ошибка в statChatsGrid:', error);
     }
 });
 

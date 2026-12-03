@@ -83,10 +83,15 @@ function targetDateOnCalendar(ctx: MyContext): Menu<InlineKeyboard> {
 }
 
 /**
- * Просмотр чатов за результат рассылки
+ * Просмотр чатов за результат рассылки (с пагинацией)
  */
+function chats(ctx: MyContext, page: number = 0): Menu<InlineKeyboard> {
+    const chats = (ctx.session.result.chats as Chat[]) ?? [];
+    const perPage = constants.chat.perPage;
+    const totalPages = Math.max(1, Math.ceil(chats.length / perPage));
+    const current = Math.min(Math.max(0, page), totalPages - 1);
+    const slice = chats.slice(current * perPage, current * perPage + perPage);
 
-function chats(ctx: MyContext): Menu<InlineKeyboard> {
     const dateBase = ctx.session.result.date_time?.toLocaleDateString('sv-SE', { timeZone: constants.time.timeZone });
     const date = ctx.session.result.date_time?.toLocaleDateString('ru-RU', {
         day: '2-digit', 
@@ -104,13 +109,61 @@ function chats(ctx: MyContext): Menu<InlineKeyboard> {
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard();
-    (ctx.session.result.chats as Chat[]).forEach((chat: Chat) => {
-        const title = chat.title ?? 'Без названия';
-        const link = chat.link ?? '#';
-        keyboard.url(title, link).row();
+    for (const chat of slice) {
+        keyboard.url(chat.title ?? 'Без названия', chat.link ?? '#').row();
+    }
+
+    const sendoutId = ctx.session.sendout.id;
+    const resultId = ctx.session.result.id;
+    const paginationLabel = `${current + 1}/${totalPages}`;
+    const paginationCb = `statChatsGrid:${sendoutId}#${resultId}#${current}`;
+
+    if (current > 0) {
+        keyboard.text("⬅", `statChatsPage:${sendoutId}#${resultId}#${current - 1}`);
+    }
+    keyboard.text(paginationLabel, paginationCb);
+    if (current < totalPages - 1) {
+        keyboard.text("➡", `statChatsPage:${sendoutId}#${resultId}#${current + 1}`);
+    }
+    keyboard.row().text(ctx.t("utils.shared.buttons.back"), `calendar:date:${dateBase}`);
+
+    return { text: utils.formatting.escapeMarkdown(text), keyboard };
+}
+
+/**
+ * Сетка страниц для быстрого перехода (чаты результата)
+ */
+function chatsGrid(ctx: MyContext, current: number): Menu<InlineKeyboard> {
+    const chats = (ctx.session.result.chats as Chat[]) ?? [];
+    const perPage = constants.chat.perPage;
+    const totalPages = Math.max(1, Math.ceil(chats.length / perPage));
+
+    const dateBase = ctx.session.result.date_time?.toLocaleDateString('sv-SE', { timeZone: constants.time.timeZone });
+    const date = ctx.session.result.date_time?.toLocaleDateString('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
     });
 
-    keyboard.text(ctx.t("utils.shared.buttons.back"), `calendar:date:${dateBase}`);
+    const text = [
+        ctx.t("modules.shared.sendout.view.statistic.selective.targetDate.chats.pagesTitle"),
+        ctx.t("modules.shared.sendout.view.statistic.selective.targetDate.chats.path", {
+            call: ctx.session.sendout.call,
+            menu: ctx.session.isAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet"),
+            date: date
+        })
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard();
+    const sendoutId = ctx.session.sendout.id;
+    const resultId = ctx.session.result.id;
+
+    for (let i = 0; i < totalPages; i++) {
+        if (i % 5 == 0) keyboard.row();
+        keyboard.text((i + 1).toString(), `statChatsPage:${sendoutId}#${resultId}#${i}`);
+    }
+
+    keyboard.row().text(ctx.t("utils.shared.buttons.back"), `statChatsPage:${sendoutId}#${resultId}#${current}`);
 
     return { text: utils.formatting.escapeMarkdown(text), keyboard };
 }
@@ -182,6 +235,7 @@ export default {
     handlerComparative,
     targetDateOnCalendar,
     chats,
+    chatsGrid,
     prev,
     next
-}
+};

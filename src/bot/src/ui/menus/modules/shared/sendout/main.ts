@@ -15,7 +15,7 @@ export default function main(ctx: MyContext, sendouts: Sendout[]): Menu<InlineKe
     const keyboard = new InlineKeyboard();
     
     if (sendouts.length > 0) {
-        text.unshift(ctx.t("modules.shared.sendout.main.title"));
+        text.unshift(ctx.t("modules.shared.sendout.main.title", { amount: sendouts.length }));
         sendouts.forEach((sendout) => {
             keyboard.text(
                 sendout.mode_active ? '🟢 ' + (sendout.call! ?? sendout.label) : (sendout.call! ?? sendout.label),
