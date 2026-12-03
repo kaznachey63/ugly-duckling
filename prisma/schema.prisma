@@ -145,10 +145,10 @@ model auth_limit {
 }
 
 model stopword {
-  id            Int           @id @default(autoincrement())
-  word          String
-  type_id       Int
-  stopword_type stopword_type @relation(fields: [type_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id               Int           @id @default(autoincrement())
+  word             String
+  stopword_type_id Int
+  stopword_type    stopword_type @relation(fields: [stopword_type_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "stopword_type_id_fkey")
 }
 
 model stopword_type {
