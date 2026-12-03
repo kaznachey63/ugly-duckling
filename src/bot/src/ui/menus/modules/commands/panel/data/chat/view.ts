@@ -51,7 +51,7 @@ function pages(ctx: MyContext, chats: Chat[], current: number): Menu<InlineKeybo
 
     const text = [
         ctx.t("modules.commands.panel.data.chat.view.pagesTitle"),
-        ctx.t("modules.commands.panel.data.chat.view.path")
+        ctx.t("modules.commands.panel.data.chat.view.pagesPath")
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard();
