@@ -1,6 +1,7 @@
 import type { MyContext, SessionData } from '@shared/types/SessionData';
 import db from '@shared/db';
 import constants from '@constants';
+import { GrammyError } from 'grammy';
 
 /**
  * Сброс сессии
@@ -101,7 +102,24 @@ function getCurrentTime(): string {
     return new Date().toLocaleTimeString('ru-RU');
 }
 
+/**
+ * Редактирование сообщения с проглатыванием безобидной ошибки
+ * "message is not modified" (новый контент совпадает с текущим).
+ * Прочие ошибки пробрасываются наружу.
+ */
+async function safeEdit(ctx: MyContext, text: string, other?: any) {
+    try {
+        await ctx.editMessageText(text, other);
+    } catch (error) {
+        const notModified = error instanceof GrammyError
+            && error.error_code === 400
+            && error.description?.includes("message is not modified");
+        if (!notModified) throw error;
+    }
+}
+
 export default {
+    safeEdit,
     resetSessionStates,
     setPrimaryValuesSession,
     isAdminPhone,

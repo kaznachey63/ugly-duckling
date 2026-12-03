@@ -18,7 +18,12 @@ export class ServerManager {
                 const out = (stdout || '').toString().trim();
                 const err = (stderr || '').toString().trim();
                 if (error) {
-                    console.error(`[SYSTEMCTL] Ошибка команды: ${cmd}\n  код: ${(error as any).code ?? '?'}\n  stderr: ${err || '(пусто)'}`);
+                    const code = (error as any).code;
+                    if (code === 'ENOENT') {
+                        console.warn(`[SYSTEMCTL] Команда недоступна в этом окружении (ENOENT): ${cmd}. Бот запущен не на Linux?`);
+                    } else {
+                        console.error(`[SYSTEMCTL] Ошибка команды: ${cmd}\n  код: ${code ?? '?'}\n  stderr: ${err || '(пусто)'}`);
+                    }
                 }
                 resolve({ stdout: out, stderr: err });
             });

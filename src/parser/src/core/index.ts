@@ -1,30 +1,24 @@
-import helpers from '../helpers';
-import cron from 'node-cron';
+import utils from '../utils';
 import db from '@shared/db';
 
-// cron.schedule("49 10 * * *", async () => {
-    try {
-        await db.chat.clear();
-        const credentials = await db.sendout.getSendoutsInfoWithCredentials();
+try {
+    await db.chat.clear();
+    const credentials = await db.sendout.getSendoutsInfoWithCredentials();
 
-        const chatPromises = credentials?.map(async (dist) => {
-            const client = await helpers.auth(dist);
-            try {
-                return await helpers.chatsFromClient(client);
-            }  finally { 
-                await client.disconnect(); 
-            }
-        });
+    const chatPromises = credentials?.map(async (dist) => {
+        const client = await utils.auth(dist);
+        try {
+            return await utils.chatsFromClient(client);
+        }  finally { 
+            await client.disconnect(); 
+        }
+    });
 
-        const allChats = (await Promise.all(chatPromises!)).flat();
-        const uniqueChatList = helpers.createUniqueList(allChats);
-        await db.chat.insert(uniqueChatList);
-    } catch (err) {
-        console.error('Критическая ошибка при запуске парсера чатов', err);
-        process.exit(1);
-    }
-    process.exit(0);
-// },
-// {
-//     timezone: "Europe/Moscow"
-// });
+    const allChats = (await Promise.all(chatPromises!)).flat();
+    const uniqueChatList = utils.createUniqueList(allChats);
+    await db.chat.insert(uniqueChatList);
+} catch (err) {
+    console.error('Критическая ошибка при запуске парсера чатов', err);
+    process.exit(1);
+}
+process.exit(0);
