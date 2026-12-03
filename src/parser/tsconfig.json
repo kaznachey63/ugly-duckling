@@ -3,7 +3,8 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "paths": {
-      "@shared/*": ["../../src/shared/*"]
+      "@shared/*": ["../../src/shared/*"],
+      "@utils": ["./src/utils.ts"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"]

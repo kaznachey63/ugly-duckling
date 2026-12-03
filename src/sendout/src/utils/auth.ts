@@ -1,5 +1,5 @@
-import { TelegramClient } from 'telegram';
-import prompts from 'prompts';
+import { TelegramClient } from "telegram";
+import prompts from "prompts";
 import logMessage from './log';
 import type { Sendout } from "@shared/types/DataBase";
 

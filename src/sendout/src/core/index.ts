@@ -1,8 +1,8 @@
-import { Sendout} from '../modules/Sendout';
-import utils from '../utils';
+import { Sendout} from "@modules/Sendout";
+import utils from "@utils";
 import { TelegramClient } from "telegram";
 import { StringSession } from "telegram/sessions/index.js";
-import db from '@shared/db';
+import db from "@shared/db";
 
 let client: TelegramClient | null = null;
 

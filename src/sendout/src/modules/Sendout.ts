@@ -1,4 +1,4 @@
-import { Scheduler } from './Scheduler';
+import { Scheduler } from "@modules/Scheduler";
 import { TelegramClient } from "telegram";
 import type { Sendout as SendoutEntity } from "@shared/types/DataBase"; // 1. Переименовали импорт типа
 

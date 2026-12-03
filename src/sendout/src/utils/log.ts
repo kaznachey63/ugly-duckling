@@ -1,12 +1,11 @@
 import type { Result, Sendout } from "@shared/types/DataBase";
-import db from '@shared/db';
-import { TelegramClient } from 'telegram';
-type logType = "telegram" | "db";
-
+import db from "@shared/db";
+import { TelegramClient } from "telegram";
+import type { LogType } from "@shared/types/LogType";
 /**
  * Универсальный метод логирования (файлы и Telegram)
  */
-export default async function logMessage(logType: logType, data: string | Result, client?: TelegramClient, sendout?: Sendout) {
+export default async function logMessage(logType: LogType, data: string | Result, client?: TelegramClient, sendout?: Sendout) {
     switch (logType) {
         case "telegram": {
             if (client!.connected) {

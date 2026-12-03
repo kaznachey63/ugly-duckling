@@ -2,11 +2,11 @@ import type { Counter } from "@shared/types/Counter";
 import type { ChatWithPermission } from "@shared/types/ChatWithPermission";
 import type { Chat, Message, Sendout } from "@shared/types/DataBase";
 
-import utils from '../utils';
-import db from '@shared/db';
+import utils from "@utils";
+import db from "@shared/db";
 import { TelegramClient, Api } from "telegram";
-import { Sender } from './Sender';
-import cron from 'node-cron';
+import { Sender } from "@modules/Sender";
+import cron from "node-cron";
 
 /**
  * Отслеживание расписания
