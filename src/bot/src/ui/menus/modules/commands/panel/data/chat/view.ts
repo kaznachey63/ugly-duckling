@@ -28,14 +28,14 @@ function main(ctx: MyContext, chats: Chat[], page: number): Menu<InlineKeyboard>
 
     // === ПАГИНАЦИЯ ===
     const paginationLabel = `${current + 1}/${totalPages}`;
-    const paginationCb = `viewChatsPages:${current}`;
+    const paginationCb = `viewChatsGrid:${current}`;
 
     if (current > 0) {
-        keyboard.text("⬅", `viewChats:${current - 1}`);
+        keyboard.text("⬅", `viewChatsPage:${current - 1}`);
     }
     keyboard.text(paginationLabel, paginationCb);
     if (current < totalPages - 1) {
-        keyboard.text("➡", `viewChats:${current + 1}`);
+        keyboard.text("➡", `viewChatsPage:${current + 1}`);
     }
     keyboard.row().text(ctx.t("utils.shared.buttons.back"), "mainChat");
 
@@ -58,10 +58,10 @@ function pages(ctx: MyContext, chats: Chat[], current: number): Menu<InlineKeybo
 
     for (let i = 0; i < totalPages; i++) {
         if (i % 5 == 0) keyboard.row();
-        keyboard.text((i + 1).toString(), `viewChats:${i}`);
+        keyboard.text((i + 1).toString(), `viewChatsPage:${i}`);
     }
 
-    keyboard.row().text(ctx.t("utils.shared.buttons.back"), `viewChats:${current}`);
+    keyboard.row().text(ctx.t("utils.shared.buttons.back"), `viewChatsPage:${current}`);
 
     return { text: format.escapeMarkdown(text), keyboard };
 }

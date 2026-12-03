@@ -21,7 +21,7 @@ export default function main(ctx: MyContext, amountOfChats: number): Menu<Inline
     keyboard.row();
     keyboard.text(ctx.t("modules.commands.panel.data.chat.main.buttons.stopwords"), "stopwordsMenu").style("primary");
     if (amountOfChats > 0) {
-        keyboard.text(ctx.t("utils.shared.buttons.view"), "viewChats:0");
+        keyboard.text(ctx.t("utils.shared.buttons.view"), "viewChatsPage:0");
     }
     keyboard.row().text(ctx.t("utils.shared.buttons.back"), "mainData");
     return { text: format.escapeMarkdown(text), keyboard }

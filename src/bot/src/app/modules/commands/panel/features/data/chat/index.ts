@@ -22,7 +22,7 @@ chatComposer.callbackQuery("mainChat", async (ctx: MyContext) => {
 /**
  * Просмотр чатов (пагинация)
  */
-chatComposer.callbackQuery(/^viewChats:/, async (ctx: MyContext) => {
+chatComposer.callbackQuery(/^viewChatsPage:/, async (ctx: MyContext) => {
     const page = Number(ctx.callbackQuery?.data?.split(':')[1] ?? 0);
     const chats = (await db.chat.get()) ?? [];
     const menu = menuView.main(ctx, chats, page);
@@ -35,7 +35,7 @@ chatComposer.callbackQuery(/^viewChats:/, async (ctx: MyContext) => {
 /**
  * Сетка страниц для быстрого перехода
  */
-chatComposer.callbackQuery(/^viewChatsPages:/, async (ctx: MyContext) => {
+chatComposer.callbackQuery(/^viewChatsGrid:/, async (ctx: MyContext) => {
     const current = Number(ctx.callbackQuery?.data?.split(':')[1] ?? 0);
     const chats = (await db.chat.get()) ?? [];
     const menu = menuView.pages(ctx, chats, current);
