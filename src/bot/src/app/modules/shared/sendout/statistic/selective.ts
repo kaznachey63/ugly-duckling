@@ -2,6 +2,7 @@ import { Composer } from 'grammy';
 import type { MyContext } from '@shared/types/SessionData';
 import db from '@shared/db';
 import menuStatistic from '@menus/modules/shared/sendout/statistic';
+import constants from '@constants';
 
 const selectiveStatisticsComposer = new Composer<MyContext>();
 
@@ -43,7 +44,7 @@ selectiveStatisticsComposer.callbackQuery(/^calendar:date:(\d{4}-\d{2}-\d{2})$/,
         // if (result.chats == 0 || result.chats == 1) continue;
 
         const targetDate = ctx.callbackQuery.data.split(/date:/)[1];
-        const dateFromResult = result.date_time?.toISOString().split('T')[0];
+        const dateFromResult = result.date_time?.toLocaleDateString('sv-SE', { timeZone: constants.time.timeZone });
         
         if (targetDate == dateFromResult) {
             ctx.session.result = result;

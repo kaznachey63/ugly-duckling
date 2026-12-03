@@ -87,7 +87,7 @@ function targetDateOnCalendar(ctx: MyContext): Menu<InlineKeyboard> {
  */
 
 function chats(ctx: MyContext): Menu<InlineKeyboard> {
-    const dateBase = ctx.session.result.date_time?.toISOString().split('T')[0]?.replace(/:/g, '-');
+    const dateBase = ctx.session.result.date_time?.toLocaleDateString('sv-SE', { timeZone: constants.time.timeZone });
     const date = ctx.session.result.date_time?.toLocaleDateString('ru-RU', {
         day: '2-digit', 
         month: '2-digit',
