@@ -41,7 +41,8 @@ conditionComposer.callbackQuery("startProcess", async (ctx: MyContext) => {
 
 conditionComposer.callbackQuery("stopProcess", async (ctx: MyContext) => {
     try {
-        await common.safeEdit(ctx, ctx.t("utils.shared.stopping"));
+        const isBot = ctx.session.server.processName?.startsWith("ugly-duckling-bot");
+        await common.safeEdit(ctx, ctx.t(isBot ? "utils.shared.stopping" : "utils.shared.processing"));
         await ServerManager.stopProcess(ctx.session.server.processName);
         await sleep(250);
         const status = await ServerManager.getProcessStatus(ctx.session.server.processName);

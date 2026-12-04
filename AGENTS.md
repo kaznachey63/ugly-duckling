@@ -68,6 +68,12 @@
 - `stopword.type_id` → `stopword_type_id` (schema + repo).
 - Не хардкодить лимиты — брать из `constants` (напр. `constants.chat.perPage`).
 
+## Callback-data: разделители (конвенция)
+- `#` — базовые ID (стабильные, ссылки из БД): `removeMessage:<sendoutId>#<messageId>`, `updateTime:<sendoutId>#<scheduleId>`, `statChatsPage:<sendoutId>#<resultId>#<page>`.
+- `:` — действие → первый арг/индекс/имя (нестабильное, может часто меняться): `logPage:<n>`, `viewChatsPage:<page>`, `control:<processName>`, `changeLanguage:<lang>`.
+- `-` — вариант выбора/значение-флаг: `confirmUpdateText:<id>-yes|-no`, `exportMessages:<id>-pdf|-txt`, `comparativeStatistic:<id>-week|-month`, `sortLog-<old|new>`, `mainProcess-<processType>`.
+- Примеры в коде: `src/bot/src/ui/menus/**`. Если сомневаешься — смотри существующие колбеки рядом.
+
 ## Текущая задача (этап A + B)
 
 ### A. Стоп-слова парсера → БД
