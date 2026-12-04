@@ -33,7 +33,7 @@ function hand(ctx: MyContext, type: StopwordCode): Menu<InlineKeyboard> {
 
     const keyboard = new InlineKeyboard()
         .url(ctx.t("utils.shared.buttons.instruction"), constants.link.instruction.import.message).row()
-        .text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
+        .text(ctx.t("utils.shared.buttons.back"), `stopwordsCreate:${type}`);
 
     return { text: format.escapeMarkdown(text), keyboard };
 }
@@ -48,7 +48,7 @@ function handError(ctx: MyContext, type: StopwordCode): Menu<InlineKeyboard> {
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard()
-        .text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
+        .text(ctx.t("utils.shared.buttons.back"), `stopwordsCreate:${type}`);
 
     return { text: format.escapeMarkdown(text), keyboard };
 }

@@ -16,7 +16,7 @@ function importMenu(ctx: MyContext, type: StopwordCode): Menu<InlineKeyboard> {
 
     const keyboard = new InlineKeyboard()
         .url(ctx.t("utils.shared.buttons.instruction"), constants.link.instruction.import.message).row()
-        .text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
+        .text(ctx.t("utils.shared.buttons.back"), `stopwordsCreate:${type}`);
 
     return { text: format.escapeMarkdown(text), keyboard };
 }
@@ -38,7 +38,7 @@ function importChoice(ctx: MyContext, type: StopwordCode, count: number, current
         keyboard.text(ctx.t(`${BASE}.import.choice.replace`), `applyImportStopwords:${type}-replace`).style("danger");
     }
 
-    keyboard.row().text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
+    keyboard.row().text(ctx.t("utils.shared.buttons.back"), `stopwordsCreate:${type}`);
 
     return { text: format.escapeMarkdown(text), keyboard };
 }
@@ -57,7 +57,7 @@ function importInvalid(ctx: MyContext, type: StopwordCode, reason: string): Menu
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard()
-        .text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
+        .text(ctx.t("utils.shared.buttons.back"), `stopwordsCreate:${type}`);
 
     return { text: format.escapeMarkdown(text), keyboard };
 }
@@ -74,7 +74,7 @@ function importResult(ctx: MyContext, type: StopwordCode, success: boolean): Men
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard()
-        .text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
+        .text(ctx.t("utils.shared.buttons.back"), `stopwordsCreate:${type}`);
 
     return { text: format.escapeMarkdown(text), keyboard };
 }

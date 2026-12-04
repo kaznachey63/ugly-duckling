@@ -37,7 +37,7 @@ function type(ctx: MyContext, type: StopwordCode): Menu<InlineKeyboard> {
         .text(ctx.t("utils.shared.buttons.clear"), `stopwordsClear:${type}`).style("danger").row()
         .text(ctx.t("utils.shared.buttons.export"), `stopwordsExport:${type}`)
         .text(ctx.t("utils.shared.buttons.view"), `stopwordsView:${type}:0`).style("primary").row()
-        .text(ctx.t("utils.shared.buttons.back"), "mainChat");
+        .text(ctx.t("utils.shared.buttons.back"), "stopwordsMenu");
 
     return { text: format.escapeMarkdown(text), keyboard };
 }
