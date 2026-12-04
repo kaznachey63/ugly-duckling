@@ -174,8 +174,8 @@ chatComposer.callbackQuery(/^stopwordsExport:(include|blacklist)$/, async (ctx: 
  * Экспорт стоп-слов в файл (pdf / word / txt)
  */
 chatComposer.callbackQuery(/^stopwordsExportFile:(include|blacklist)-(pdf|word|txt)$/, async (ctx: MyContext) => {
-    const [, typeRaw, fmtRaw] = ctx.callbackQuery!.data!.split('-');
-    const type = typeRaw!.split(':')[1] as StopwordType;
+    const [typePart, fmtRaw] = ctx.callbackQuery!.data!.split('-');
+    const type = typePart!.split(':')[1] as StopwordType;
     const fmt = fmtRaw as ExportType;
 
     try {
@@ -271,8 +271,8 @@ chatComposer.callbackQuery(/^stopwordsImport:(include|blacklist)$/, async (ctx: 
  * Применение импорта стоп-слов (дозаписать / заменить)
  */
 chatComposer.callbackQuery(/^applyImportStopwords:(include|blacklist)-(append|replace)$/, async (ctx: MyContext) => {
-    const [, typeRaw, modeRaw] = ctx.callbackQuery!.data!.split('-');
-    const type = typeRaw!.split(':')[1] as StopwordType;
+    const [typePart, modeRaw] = ctx.callbackQuery!.data!.split('-');
+    const type = typePart!.split(':')[1] as StopwordType;
     const mode = modeRaw as 'append' | 'replace';
 
     const items = ctx.session.import.items;

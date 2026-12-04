@@ -50,7 +50,6 @@ export default async function importingStopword(ctx: MyContext) {
     } catch (error) {
         if (error instanceof ImportError) {
             // Невалидный ввод: режим импорта остаётся активным, можно прислать другой файл
-            console.warn('Импорт стоп-слов: невалидный файл:', error.reason, error.message);
             await show(menuStopwords.importInvalid(ctx, type, error.reason));
             return;
         }

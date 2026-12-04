@@ -10,18 +10,25 @@ import common from '@utils/common';
 export default async function addingStopword(ctx: MyContext) {
     const type = ctx.session.stopword.type;
 
-    const words = (ctx.message?.text ?? '')
-        .split('\n')
-        .map(line => line.trim())
-        .filter(Boolean);
+    const rawText = ctx.message?.text;
 
     let menu;
-    if (!words.length) {
-        menu = menuStopwords.result(ctx, type, false);
+    if (!rawText) {
+        // Прислали не текст (фото/файл) — показываем информативное меню
+        menu = menuStopwords.handError(ctx, type);
     } else {
-        await db.stopword.insertByType(type, words);
-        common.resetSessionStates(ctx.session);
-        menu = menuStopwords.result(ctx, type, true);
+        const words = rawText
+            .split('\n')
+            .map(line => line.trim())
+            .filter(Boolean);
+
+        if (!words.length) {
+            menu = menuStopwords.result(ctx, type, false);
+        } else {
+            await db.stopword.insertByType(type, words);
+            common.resetSessionStates(ctx.session);
+            menu = menuStopwords.result(ctx, type, true);
+        }
     }
 
     try {

@@ -44,10 +44,10 @@ function type(ctx: MyContext, type: StopwordType): Menu<InlineKeyboard> {
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard()
-        .text(ctx.t(`${BASE}.type.buttons.create`), `stopwordsCreate:${type}`)
-        .text(ctx.t(`${BASE}.type.buttons.clear`), `stopwordsClear:${type}`).style("danger").row()
-        .text(ctx.t(`${BASE}.type.buttons.export`), `stopwordsExport:${type}`)
-        .text(ctx.t(`${BASE}.type.buttons.view`), `stopwordsView:${type}:0`).style("primary").row()
+        .text(ctx.t("utils.shared.buttons.create"), `stopwordsCreate:${type}`).style("success")
+        .text(ctx.t("utils.shared.buttons.clear"), `stopwordsClear:${type}`).style("danger").row()
+        .text(ctx.t("utils.shared.buttons.export"), `stopwordsExport:${type}`)
+        .text(ctx.t("utils.shared.buttons.view"), `stopwordsView:${type}:0`).style("primary").row()
         .text(ctx.t("utils.shared.buttons.back"), "mainChat");
 
     return { text: format.escapeMarkdown(text), keyboard };
@@ -75,19 +75,23 @@ function view(ctx: MyContext, type: StopwordType, words: string[], page: number)
         keyboard.text(word, `stopwordsWord:${type}:${index}`).row();
     });
 
-    // === ПАГИНАЦИЯ ===
-    const paginationLabel = `${current + 1}/${totalPages}`;
-    const paginationCb = `stopwordsViewGrid:${type}:${current}`;
+    // === ПАГИНАЦИЯ (только если страниц больше одной) ===
+    if (totalPages > 1) {
+        const paginationLabel = `${current + 1}/${totalPages}`;
+        const paginationCb = `stopwordsViewGrid:${type}:${current}`;
 
-    if (current > 0) {
-        keyboard.text("⬅", `stopwordsView:${type}:${current - 1}`);
-    }
-    keyboard.text(paginationLabel, paginationCb);
-    if (current < totalPages - 1) {
-        keyboard.text("➡", `stopwordsView:${type}:${current + 1}`);
+        if (current > 0) {
+            keyboard.text("⬅", `stopwordsView:${type}:${current - 1}`);
+        }
+        keyboard.text(paginationLabel, paginationCb);
+        if (current < totalPages - 1) {
+            keyboard.text("➡", `stopwordsView:${type}:${current + 1}`);
+        }
+
+        keyboard.row();
     }
 
-    keyboard.row().text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
+    keyboard.text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
 
     return { text: format.escapeMarkdown(text), keyboard };
 }
@@ -126,8 +130,8 @@ function create(ctx: MyContext, type: StopwordType): Menu<InlineKeyboard> {
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard()
-        .text(ctx.t(`${BASE}.create.buttons.hand`), `stopwordsHand:${type}`)
-        .text(ctx.t(`${BASE}.create.buttons.import`), `stopwordsImport:${type}`).row()
+        .text(ctx.t("utils.shared.buttons.hand"), `stopwordsHand:${type}`)
+        .text(ctx.t("utils.shared.buttons.import"), `stopwordsImport:${type}`).row()
         .text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
 
     return { text: format.escapeMarkdown(text), keyboard };
@@ -144,6 +148,21 @@ function hand(ctx: MyContext, type: StopwordType): Menu<InlineKeyboard> {
 
     const keyboard = new InlineKeyboard()
         .url(ctx.t("utils.shared.buttons.instruction"), constants.link.instruction.import.message).row()
+        .text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
+/**
+ * Ошибка ручного ввода (прислали не текст).
+ */
+function handError(ctx: MyContext, type: StopwordType): Menu<InlineKeyboard> {
+    const text = [
+        ctx.t(`${BASE}.hand.error`),
+        ctx.t(`${BASE}.hand.path`, { type: typeLabel(ctx, type) })
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
         .text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
 
     return { text: format.escapeMarkdown(text), keyboard };
@@ -191,8 +210,12 @@ function importChoice(ctx: MyContext, type: StopwordType, count: number, current
  * Меню «Не удалось распознать файл».
  */
 function importInvalid(ctx: MyContext, type: StopwordType, reason: string): Menu<InlineKeyboard> {
+    const reasonKey = `${BASE}.import.invalid.${reason}`;
+    const reasonTitle = ctx.t(reasonKey);
+    const title = reasonTitle === reasonKey ? ctx.t(`${BASE}.import.invalid.title`) : reasonTitle;
+
     const text = [
-        ctx.t(`${BASE}.import.invalid.title`, { reason }),
+        title,
         ctx.t(`${BASE}.import.invalid.path`, { type: typeLabel(ctx, type) })
     ].join('\n\n');
 
@@ -227,8 +250,8 @@ function exportResult(ctx: MyContext, type: StopwordType, fmt: string, success: 
     const text = [
         success
             ? ctx.t(`${BASE}.export.result.success`, { format: fmt })
-            : ctx.t(`${BASE}.export.result.error`),
-        ctx.t(`${BASE}.export.result.path`, { type: typeLabel(ctx, type) })
+            : ctx.t(`${BASE}.export.result.error`, { format: fmt }),
+        ctx.t(`${BASE}.export.result.path`, { type: typeLabel(ctx, type), format: fmt })
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard()
@@ -243,7 +266,7 @@ function exportResult(ctx: MyContext, type: StopwordType, fmt: string, success: 
 function result(ctx: MyContext, type: StopwordType, success: boolean): Menu<InlineKeyboard> {
     const text = [
         success
-            ? ctx.t(`${BASE}.result.success`)
+            ? ctx.t(`${BASE}.result.success`, { type: typeLabel(ctx, type) })
             : ctx.t(`${BASE}.result.error`),
         ctx.t(`${BASE}.result.path`, { type: typeLabel(ctx, type) })
     ].join('\n\n');
@@ -261,6 +284,7 @@ export default {
     pages,
     create,
     hand,
+    handError,
     importMenu,
     importChoice,
     importInvalid,
