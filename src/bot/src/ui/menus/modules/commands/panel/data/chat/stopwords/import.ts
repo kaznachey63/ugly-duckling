@@ -74,7 +74,7 @@ function importResult(ctx: MyContext, type: StopwordCode, success: boolean): Men
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard()
-        .text(ctx.t("utils.shared.buttons.back"), "stopwordsMenu");
+        .text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
 
     return { text: format.escapeMarkdown(text), keyboard };
 }
