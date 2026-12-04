@@ -2,6 +2,7 @@ import type { MyContext } from '@shared/types/SessionData';
 import { Composer } from 'grammy';
 import genereteComposer from './generate';
 import handComposer from './hand';
+import importComposer from './import';
 import menuCreate from '@menus/modules/shared/sendout/message/create';
 import common from '@utils/common';
 
@@ -29,5 +30,6 @@ createComposer.callbackQuery(/^mainCreateText:/, async (ctx: MyContext) => {
 
 createComposer.use(genereteComposer);
 createComposer.use(handComposer);
+createComposer.use(importComposer);
 
 export default createComposer;

@@ -7,7 +7,6 @@ import viewComposer from './view';
 import addComposer from './create';
 import clearComposer from './clear';
 import exportComposer from './export';
-import importComposer from './import';
 
 const messageComposer = new Composer<MyContext>();
 
@@ -51,6 +50,5 @@ messageComposer.use(viewComposer);
 messageComposer.use(addComposer);
 messageComposer.use(clearComposer);
 messageComposer.use(exportComposer);
-messageComposer.use(importComposer);
 
 export default messageComposer;
