@@ -3,7 +3,7 @@ import type { MyContext } from '@shared/types/SessionData';
 import type { StopwordCode } from '@shared/types/StopwordCode';
 import menuStopwords from "@menus/modules/commands/panel/data/chat/stopwords";
 import { Composer } from "grammy";
-import { editOrReply } from '../helpers';
+import { editOrReply } from '../../helpers';
 
 const viewComposer = new Composer<MyContext>();
 
