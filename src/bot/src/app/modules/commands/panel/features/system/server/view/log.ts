@@ -43,7 +43,7 @@ logComposer.callbackQuery(/^sortLog-/, async (ctx: MyContext) => {
     }
 });
 
-logComposer.callbackQuery(/^logPage-(\d+)$/, async (ctx: MyContext) => {
+logComposer.callbackQuery(/^logPage:(\d+)$/, async (ctx: MyContext) => {
     try {
         ctx.session.server.logPage = Number(ctx.match![1]!);
 

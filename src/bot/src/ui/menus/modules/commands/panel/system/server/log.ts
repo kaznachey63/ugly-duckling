@@ -38,10 +38,10 @@ function pages(ctx: MyContext, log: string): Menu<InlineKeyboard> {
 
     for (let i = 0; i < totalPages; i++) {
         if (i % 5 == 0) keyboard.row();
-        keyboard.text((i + 1).toString(), `logPage-${i}`);
+        keyboard.text((i + 1).toString(), `logPage:${i}`);
     }
 
-    keyboard.row().text(ctx.t("utils.shared.buttons.back"), `logPage-${ctx.session.server.logPage ?? 0}`);
+    keyboard.row().text(ctx.t("utils.shared.buttons.back"), `logPage:${ctx.session.server.logPage ?? 0}`);
 
     return { text: utils.formatting.escapeMarkdown(text), keyboard };
 }
@@ -129,13 +129,13 @@ function buildLogKeyboard(ctx: MyContext, page: number, totalPages: number, logS
     const row: any[] = [];
 
     if (page > 0) {
-        row.push(InlineKeyboard.text("⬅️", `logPage-${page - 1}`));
+        row.push(InlineKeyboard.text("⬅️", `logPage:${page - 1}`));
     }
 
     row.push(InlineKeyboard.text(`${page + 1}/${totalPages}`, "logInfo"));
 
     if (page < totalPages - 1) {
-        row.push(InlineKeyboard.text("➡️", `logPage-${page + 1}`));
+        row.push(InlineKeyboard.text("➡️", `logPage:${page + 1}`));
     }
 
     keyboard.row(...row);
