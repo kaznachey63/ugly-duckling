@@ -26,18 +26,13 @@ function main(ctx: MyContext): Menu<InlineKeyboard> {
 
 function action(ctx: MyContext, exportType: ExportType, result: boolean): Menu<InlineKeyboard> {
     const userIsAdmin = ctx.session.isAdmin;
-    const text = [
-        result ? 
-            ctx.t("modules.shared.contract.view.contract.export.result.caption", { exportType: exportType }) :
-            ctx.t("modules.shared.contract.view.contract.export.result.error")
-        ,
-        ctx.t("modules.shared.contract.view.contract.export.result.path", { 
-            call: ctx.session.sendout.call, 
-            exportType: exportType, 
-            menu: userIsAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet"), 
-            dateStart: common.getCurrentDate(ctx.session.contract.date_start)
-        }),
-    ].join('\n');
+    const path = ctx.t("modules.shared.contract.view.contract.export.result.path", {
+        call: ctx.session.sendout.call,
+        exportType: exportType,
+        menu: userIsAdmin ? ctx.t("utils.shared.titles.panel") : ctx.t("utils.shared.titles.cabinet"),
+        dateStart: common.getCurrentDate(ctx.session.contract.date_start)
+    });
+    const text = result ? path : [ctx.t("modules.shared.contract.view.contract.export.result.error"), path].join('\n');
 
     const keyboard = new InlineKeyboard().row().text(ctx.t("utils.shared.buttons.back"), `viewContract#${ctx.session.contract.id}`);
     

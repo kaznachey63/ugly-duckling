@@ -32,15 +32,24 @@ importComposer.callbackQuery(/^applyImportStopwords:(include|blacklist)-(append|
     const items = ctx.session.import.items;
 
     try {
+        if (!items.length) throw new Error('Нет данных для импорта');
+
+        // Процесс небыстрый — показываем «обработку»
+        try {
+            await ctx.api.editMessageText(ctx.chatId!, ctx.session.other.ids.idForUpdateMessageFromState, ctx.t("utils.shared.processing"));
+        } catch { }
+
         if (mode === 'replace') {
             await db.stopword.clearByType(type);
         }
         await db.stopword.insertByType(type, items);
         ctx.session.import = { items: [] };
-        await editOrReply(ctx, menuStopwords.result(ctx, type, true));
+
+        await editOrReply(ctx, menuStopwords.importResult(ctx, type, true));
     } catch (error) {
         console.error("Ошибка при применении импорта стоп-слов:", error);
-        await editOrReply(ctx, menuStopwords.result(ctx, type, false));
+        ctx.session.import = { items: [] };
+        await editOrReply(ctx, menuStopwords.importResult(ctx, type, false));
     }
 });
 

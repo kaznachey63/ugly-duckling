@@ -9,7 +9,7 @@ import { WordService } from '@common/services/exports/WordService';
 import { FileService } from '@common/services/FileService';
 import constants from '@common/constants';
 import common from '@utils/common';
-import { editOrReply } from './helpers';
+import { editOrReply } from '../helpers';
 
 const exportComposer = new Composer<MyContext>();
 

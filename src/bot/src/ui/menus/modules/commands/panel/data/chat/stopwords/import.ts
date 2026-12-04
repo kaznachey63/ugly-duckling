@@ -62,8 +62,26 @@ function importInvalid(ctx: MyContext, type: StopwordCode, reason: string): Menu
     return { text: format.escapeMarkdown(text), keyboard };
 }
 
+/**
+ * Результат импорта стоп-слов.
+ */
+function importResult(ctx: MyContext, type: StopwordCode, success: boolean): Menu<InlineKeyboard> {
+    const text = [
+        success
+            ? ctx.t(`${BASE}.import.result.success`)
+            : ctx.t(`${BASE}.import.result.error`),
+        ctx.t(`${BASE}.import.result.path`, { type: typeLabel(ctx, type) })
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
 export default {
     importMenu,
     importChoice,
-    importInvalid
+    importInvalid,
+    importResult
 };

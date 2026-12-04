@@ -27,12 +27,8 @@ function exportMenu(ctx: MyContext, type: StopwordCode): Menu<InlineKeyboard> {
  * Результат экспорта.
  */
 function exportResult(ctx: MyContext, type: StopwordCode, fmt: string, success: boolean): Menu<InlineKeyboard> {
-    const text = [
-        success
-            ? ctx.t(`${BASE}.export.result.success`, { format: fmt })
-            : ctx.t(`${BASE}.export.result.error`, { format: fmt }),
-        ctx.t(`${BASE}.export.result.path`, { type: typeLabel(ctx, type), format: fmt })
-    ].join('\n\n');
+    const path = ctx.t(`${BASE}.export.result.path`, { type: typeLabel(ctx, type), format: fmt });
+    const text = success ? path : [ctx.t(`${BASE}.export.result.error`, { format: fmt }), path].join('\n\n');
 
     const keyboard = new InlineKeyboard()
         .text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
