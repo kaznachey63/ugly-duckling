@@ -40,6 +40,9 @@ function createDefaultSession(): SessionData {
         import: {
             items: []
         },
+        stopword: {
+            type: "include"
+        },
         pendingText: null,
         sendout: {
             call: "",
@@ -143,6 +146,8 @@ function createDefaultSession(): SessionData {
             updatingUserPhone: false,
             importingMessage: false,
             importingSchedule: false,
+            addingStopword: false,
+            importingStopword: false,
         },
         server: {
             processName: "",

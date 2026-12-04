@@ -63,9 +63,47 @@ async function clear() {
     }
 }
 
+/**
+ * Очистка стоп-слов конкретного типа (include | blacklist)
+ */
+async function clearByType(type: 'include' | 'blacklist') {
+    await prisma.stopword.deleteMany({
+        where: {
+            stopword_type: {
+                code: type
+            }
+        }
+    });
+}
+
+/**
+ * Вставка стоп-слов конкретного типа (include | blacklist).
+ * Резолвит id типа по коду; если тип не найден — бросает Error.
+ */
+async function insertByType(type: 'include' | 'blacklist', words: string[]) {
+    const stopwordType = await prisma.stopword_type.findUnique({
+        where: {
+            code: type
+        }
+    });
+
+    if (!stopwordType) {
+        throw new Error(`Тип стоп-слов "${type}" не найден`);
+    }
+
+    await prisma.stopword.createMany({
+        data: words.map(word => ({
+            word,
+            stopword_type_id: stopwordType.id
+        }))
+    });
+}
+
 export default {
     get,
     getByType,
     insert,
     clear,
+    clearByType,
+    insertByType,
 }

@@ -22,6 +22,8 @@ function resetSessionStates(session: SessionData) {
     session.state.updatingUserPhone = false;
     session.state.importingMessage = false;
     session.state.importingSchedule = false;
+    session.state.addingStopword = false;
+    session.state.importingStopword = false;
     session.import = { items: [] };
     session.pendingText = null;
 }

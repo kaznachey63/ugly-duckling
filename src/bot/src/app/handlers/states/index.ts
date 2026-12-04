@@ -14,6 +14,8 @@ import updatingSendoutCall from './updatingSendoutCall';
 import generatingText from './generatingText';
 import passingAuthorization from './passingAuthorization';
 import { importingMessage, importingSchedule } from './importing';
+import addingStopword from './addingStopword';
+import importingStopword from './importingStopword';
 
 const stateHandlers: Record<string, (ctx: MyContext) => Promise<void>> = {
     addingIdea,
@@ -31,6 +33,8 @@ const stateHandlers: Record<string, (ctx: MyContext) => Promise<void>> = {
     passingAuthorization,
     importingMessage,
     importingSchedule,
+    addingStopword,
+    importingStopword,
 };
 
 export default async function dispatchState(ctx: MyContext) {

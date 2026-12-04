@@ -20,6 +20,9 @@ export interface SessionData {
     import: {
         items: string[];
     };
+    stopword: {
+        type: 'include' | 'blacklist';
+    };
     pendingText: {
         caption: string;
         entities: any[];
@@ -40,6 +43,8 @@ export interface SessionData {
         addingContract: boolean;    
         addingMedia: boolean;
         importingSchedule: boolean;
+        addingStopword: boolean;
+        importingStopword: boolean;
     };
     server: {
         processType: ProcessType;

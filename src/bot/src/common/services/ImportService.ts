@@ -168,6 +168,24 @@ function parseSchedule(file: ImportFile): string[] {
 }
 
 /**
+ * Парсинг стоп-слов: каждое непустое (после trim) строковое значение — слово.
+ */
+function parseStopwords(file: ImportFile): string[] {
+    const text = toText(file);
+
+    const items = text
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean);
+
+    if (!items.length) {
+        throw new ImportError('empty', 'В файле не найдено стоп-слов');
+    }
+
+    return items;
+}
+
+/**
  * Скачивание присланного документа в буфер
  */
 async function download(ctx: MyContext): Promise<ImportFile | null> {
@@ -195,4 +213,5 @@ export default {
     isSupported,
     parseMessages,
     parseSchedule,
+    parseStopwords,
 };
