@@ -24,7 +24,7 @@ function main(ctx: MyContext): Menu<InlineKeyboard> {
 /**
  * Меню конкретного типа стоп-слова.
  */
-function type(ctx: MyContext, type: StopwordCode): Menu<InlineKeyboard> {
+function type(ctx: MyContext, type: StopwordCode, count: number): Menu<InlineKeyboard> {
     const label = typeLabel(ctx, type);
 
     const text = [
@@ -33,11 +33,16 @@ function type(ctx: MyContext, type: StopwordCode): Menu<InlineKeyboard> {
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard()
-        .text(ctx.t("utils.shared.buttons.create"), `stopwordsCreate:${type}`).style("success")
-        .text(ctx.t("utils.shared.buttons.clear"), `stopwordsClear:${type}`).style("danger").row()
-        .text(ctx.t("utils.shared.buttons.export"), `stopwordsExport:${type}`)
-        .text(ctx.t("utils.shared.buttons.view"), `stopwordsView:${type}:0`).style("primary").row()
-        .text(ctx.t("utils.shared.buttons.back"), "stopwordsMenu");
+        .text(ctx.t("utils.shared.buttons.create"), `stopwordsCreate:${type}`).style("success");
+
+    if (count > 0) {
+        keyboard
+            .text(ctx.t("utils.shared.buttons.clear"), `stopwordsClear:${type}`).style("danger").row()
+            .text(ctx.t("utils.shared.buttons.export"), `stopwordsExport:${type}`)
+            .text(ctx.t("utils.shared.buttons.view"), `stopwordsView:${type}:0`).style("primary");
+    }
+
+    keyboard.row().text(ctx.t("utils.shared.buttons.back"), "stopwordsMenu");
 
     return { text: format.escapeMarkdown(text), keyboard };
 }

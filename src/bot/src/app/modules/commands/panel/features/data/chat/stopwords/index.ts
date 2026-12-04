@@ -1,3 +1,4 @@
+import db from '@shared/db';
 import type { MyContext } from '@shared/types/SessionData';
 import type { StopwordCode } from '@shared/types/StopwordCode';
 import menuStopwords from "@menus/modules/commands/panel/data/chat/stopwords";
@@ -24,7 +25,8 @@ stopwordsComposer.callbackQuery("stopwordsMenu", async (ctx: MyContext) => {
 stopwordsComposer.callbackQuery(/^stopwordsType:(include|blacklist)$/, async (ctx: MyContext) => {
     const type = ctx.callbackQuery!.data!.split(':')[1] as StopwordCode;
     common.resetSessionStates(ctx.session);
-    await editOrReply(ctx, menuStopwords.type(ctx, type));
+    const count = (await db.stopword.getByType(type)).length;
+    await editOrReply(ctx, menuStopwords.type(ctx, type, count));
 });
 
 stopwordsComposer.use(createComposer);

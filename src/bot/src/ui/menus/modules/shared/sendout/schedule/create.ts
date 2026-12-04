@@ -14,8 +14,8 @@ function main(ctx: MyContext): Menu<InlineKeyboard> {
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard()
+        .text(ctx.t("utils.shared.buttons.import"), `importSchedule:${ctx.session.sendout.id}`)
         .text(ctx.t("utils.shared.buttons.hand"), `handTime:${ctx.session.sendout.id}`).row()
-        .text(ctx.t("utils.shared.buttons.import"), `importSchedule:${ctx.session.sendout.id}`).row()
         .text(ctx.t("utils.shared.buttons.back"), `mainSchedule:${ctx.session.sendout.id}`)
     ;
     return { text: format.escapeMarkdown(text), keyboard }

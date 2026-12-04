@@ -5,7 +5,7 @@ import { InlineKeyboard } from 'grammy';
 import { BASE, typeLabel, type StopwordCode } from './shared';
 
 /**
- * Результат операции (очистка / применение импорта).
+ * Результат операции (ручной ввод / применение импорта).
  */
 function result(ctx: MyContext, type: StopwordCode, success: boolean): Menu<InlineKeyboard> {
     const text = [
@@ -21,6 +21,24 @@ function result(ctx: MyContext, type: StopwordCode, success: boolean): Menu<Inli
     return { text: format.escapeMarkdown(text), keyboard };
 }
 
+/**
+ * Результат очистки стоп-слов.
+ */
+function clearResult(ctx: MyContext, type: StopwordCode, success: boolean): Menu<InlineKeyboard> {
+    const text = [
+        success
+            ? ctx.t(`${BASE}.clear.success`, { type: typeLabel(ctx, type) })
+            : ctx.t(`${BASE}.clear.error`),
+        ctx.t(`${BASE}.clear.path`, { type: typeLabel(ctx, type) })
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
 export default {
-    result
+    result,
+    clearResult
 };

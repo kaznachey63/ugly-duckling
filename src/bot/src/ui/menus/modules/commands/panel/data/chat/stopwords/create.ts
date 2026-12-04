@@ -15,8 +15,8 @@ function create(ctx: MyContext, type: StopwordCode): Menu<InlineKeyboard> {
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard()
-        .text(ctx.t("utils.shared.buttons.hand"), `stopwordsHand:${type}`)
-        .text(ctx.t("utils.shared.buttons.import"), `stopwordsImport:${type}`).row()
+        .text(ctx.t("utils.shared.buttons.import"), `stopwordsImport:${type}`)
+        .text(ctx.t("utils.shared.buttons.hand"), `stopwordsHand:${type}`).row()
         .text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
 
     return { text: format.escapeMarkdown(text), keyboard };

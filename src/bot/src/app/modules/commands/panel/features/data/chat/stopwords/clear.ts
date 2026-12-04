@@ -15,10 +15,10 @@ clearComposer.callbackQuery(/^stopwordsClear:(include|blacklist)$/, async (ctx: 
     const type = ctx.callbackQuery!.data!.split(':')[1] as StopwordCode;
     try {
         await db.stopword.clearByType(type);
-        await editOrReply(ctx, menuStopwords.result(ctx, type, true));
+        await editOrReply(ctx, menuStopwords.clearResult(ctx, type, true));
     } catch (error) {
         console.error("Ошибка при очистке стоп-слов:", error);
-        await editOrReply(ctx, menuStopwords.result(ctx, type, false));
+        await editOrReply(ctx, menuStopwords.clearResult(ctx, type, false));
     }
 });
 
