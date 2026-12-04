@@ -38,7 +38,7 @@ selectiveStatisticsComposer.callbackQuery(/^viewChats:/, async (ctx: MyContext) 
 selectiveStatisticsComposer.callbackQuery(/^statChatsPage:/, async (ctx: MyContext) => {
     try {
         const rest = ctx.callbackQuery?.data!.split(':')[1]!;
-        const [, resultId, page] = rest.split('#').map(Number);
+        const [, resultId = 0, page = 0] = rest.split('#').map(Number);
         ctx.session.result = await db.result.getById(resultId);
 
         const menu = menuStatistic.chats(ctx, page);
@@ -54,7 +54,7 @@ selectiveStatisticsComposer.callbackQuery(/^statChatsPage:/, async (ctx: MyConte
 selectiveStatisticsComposer.callbackQuery(/^statChatsGrid:/, async (ctx: MyContext) => {
     try {
         const rest = ctx.callbackQuery?.data!.split(':')[1]!;
-        const [, resultId, current] = rest.split('#').map(Number);
+        const [, resultId = 0, current = 0] = rest.split('#').map(Number);
         ctx.session.result = await db.result.getById(resultId);
 
         const menu = menuStatistic.chatsGrid(ctx, current);

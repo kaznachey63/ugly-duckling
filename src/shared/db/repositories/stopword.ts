@@ -38,12 +38,12 @@ async function getByType(type: 'include' | 'blacklist'): Promise<string[]> {
 /**
  * Вставка стоп-слов
  */
-async function insert(list: { word: string, type_id: number }[]) {
+async function insert(list: { word: string, stopword_type_id: number }[]) {
     try {
         await prisma.stopword.createMany({
             data: list.map(item => ({
                 word: item.word,
-                type_id: item.type_id
+                stopword_type_id: item.stopword_type_id
             }))
         });
     } catch (error) {
