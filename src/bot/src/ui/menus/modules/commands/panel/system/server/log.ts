@@ -41,7 +41,7 @@ function pages(ctx: MyContext, log: string): Menu<InlineKeyboard> {
         keyboard.text((i + 1).toString(), `logPage-${i}`);
     }
 
-    keyboard.row().text(ctx.t("utils.shared.buttons.back"), "mainLog");
+    keyboard.row().text(ctx.t("utils.shared.buttons.back"), `logPage-${ctx.session.server.logPage ?? 0}`);
 
     return { text: utils.formatting.escapeMarkdown(text), keyboard };
 }
