@@ -3,12 +3,12 @@ import type { MyContext } from '@shared/types/SessionData';
 import format from '@utils/formatting';
 import constants from '@constants';
 import { InlineKeyboard } from 'grammy';
-import { BASE, typeLabel, type StopwordType } from './shared';
+import { BASE, typeLabel, type StopwordCode } from './shared';
 
 /**
  * Выбор формата экспорта.
  */
-function exportMenu(ctx: MyContext, type: StopwordType): Menu<InlineKeyboard> {
+function exportMenu(ctx: MyContext, type: StopwordCode): Menu<InlineKeyboard> {
     const text = [
         ctx.t(`${BASE}.export.title`),
         ctx.t(`${BASE}.export.path`, { type: typeLabel(ctx, type) })
@@ -26,7 +26,7 @@ function exportMenu(ctx: MyContext, type: StopwordType): Menu<InlineKeyboard> {
 /**
  * Результат экспорта.
  */
-function exportResult(ctx: MyContext, type: StopwordType, fmt: string, success: boolean): Menu<InlineKeyboard> {
+function exportResult(ctx: MyContext, type: StopwordCode, fmt: string, success: boolean): Menu<InlineKeyboard> {
     const text = [
         success
             ? ctx.t(`${BASE}.export.result.success`, { format: fmt })

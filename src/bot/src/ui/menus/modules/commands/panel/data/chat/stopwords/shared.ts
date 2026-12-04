@@ -1,12 +1,13 @@
 import type { MyContext } from '@shared/types/SessionData';
+import type { StopwordCode } from '@shared/types/StopwordCode';
 
-export type StopwordType = 'include' | 'blacklist';
+export type { StopwordCode } from '@shared/types/StopwordCode';
 
 export const BASE = "modules.commands.panel.data.chat.stopwords";
 
 /**
  * Человекочитаемая метка типа стоп-слова.
  */
-export function typeLabel(ctx: MyContext, type: StopwordType): string {
+export function typeLabel(ctx: MyContext, type: StopwordCode): string {
     return ctx.t(`${BASE}.types.${type}`);
 }

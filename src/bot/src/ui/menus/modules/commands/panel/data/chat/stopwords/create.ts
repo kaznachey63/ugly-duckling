@@ -3,12 +3,12 @@ import type { MyContext } from '@shared/types/SessionData';
 import format from '@utils/formatting';
 import constants from '@constants';
 import { InlineKeyboard } from 'grammy';
-import { BASE, typeLabel, type StopwordType } from './shared';
+import { BASE, typeLabel, type StopwordCode } from './shared';
 
 /**
  * Выбор способа создания стоп-слов.
  */
-function create(ctx: MyContext, type: StopwordType): Menu<InlineKeyboard> {
+function create(ctx: MyContext, type: StopwordCode): Menu<InlineKeyboard> {
     const text = [
         ctx.t(`${BASE}.create.title`),
         ctx.t(`${BASE}.create.path`, { type: typeLabel(ctx, type) })
@@ -25,7 +25,7 @@ function create(ctx: MyContext, type: StopwordType): Menu<InlineKeyboard> {
 /**
  * Ручной ввод стоп-слов (инструкция + ожидание сообщения).
  */
-function hand(ctx: MyContext, type: StopwordType): Menu<InlineKeyboard> {
+function hand(ctx: MyContext, type: StopwordCode): Menu<InlineKeyboard> {
     const text = [
         ctx.t(`${BASE}.hand.title`),
         ctx.t(`${BASE}.hand.path`, { type: typeLabel(ctx, type) })
@@ -41,7 +41,7 @@ function hand(ctx: MyContext, type: StopwordType): Menu<InlineKeyboard> {
 /**
  * Ошибка ручного ввода (прислали не текст).
  */
-function handError(ctx: MyContext, type: StopwordType): Menu<InlineKeyboard> {
+function handError(ctx: MyContext, type: StopwordCode): Menu<InlineKeyboard> {
     const text = [
         ctx.t(`${BASE}.hand.error`),
         ctx.t(`${BASE}.hand.path`, { type: typeLabel(ctx, type) })

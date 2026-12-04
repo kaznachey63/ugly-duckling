@@ -1,6 +1,7 @@
 import db from '@shared/db';
 import type { MyContext } from '@shared/types/SessionData';
 import type { ExportType } from '@shared/types/ExportType';
+import type { StopwordCode } from '@shared/types/StopwordCode';
 import menuStopwords from "@menus/modules/commands/panel/data/chat/stopwords";
 import { Composer, InputFile } from "grammy";
 import { PdfService } from '@common/services/exports/PdfService';
@@ -8,39 +9,16 @@ import { WordService } from '@common/services/exports/WordService';
 import { FileService } from '@common/services/FileService';
 import constants from '@common/constants';
 import common from '@utils/common';
-
-type StopwordType = 'include' | 'blacklist';
+import { editOrReply } from './helpers';
 
 const exportComposer = new Composer<MyContext>();
-
-/**
- * Вспомогательный вывод меню: редактирует сообщение состояния,
- * при неудаче отправляет новое и запоминает его id.
- */
-async function editOrReply(ctx: MyContext, menu: { text: string; keyboard: any }): Promise<void> {
-    try {
-        await ctx.api.editMessageText(ctx.chatId!, ctx.session.other.ids.idForUpdateMessageFromState, menu.text, {
-            reply_markup: menu.keyboard,
-            parse_mode: 'MarkdownV2',
-        });
-    } catch {
-        const msg = await ctx.reply(menu.text, { reply_markup: menu.keyboard, parse_mode: 'MarkdownV2' });
-        if (typeof msg !== 'boolean' && 'message_id' in msg) {
-            ctx.session.other.ids.idForUpdateMessageFromState = msg.message_id;
-        }
-    }
-}
 
 /**
  * Меню выбора формата экспорта
  */
 exportComposer.callbackQuery(/^stopwordsExport:(include|blacklist)$/, async (ctx: MyContext) => {
-    const type = ctx.callbackQuery!.data!.split(':')[1] as StopwordType;
-    const menu = menuStopwords.exportMenu(ctx, type);
-    await ctx.editMessageText(menu.text, {
-        parse_mode: "MarkdownV2",
-        reply_markup: menu.keyboard
-    });
+    const type = ctx.callbackQuery!.data!.split(':')[1] as StopwordCode;
+    await editOrReply(ctx, menuStopwords.exportMenu(ctx, type));
 });
 
 /**
@@ -48,7 +26,7 @@ exportComposer.callbackQuery(/^stopwordsExport:(include|blacklist)$/, async (ctx
  */
 exportComposer.callbackQuery(/^stopwordsExportFile:(include|blacklist)-(pdf|word|txt)$/, async (ctx: MyContext) => {
     const [typePart, fmtRaw] = ctx.callbackQuery!.data!.split('-');
-    const type = typePart!.split(':')[1] as StopwordType;
+    const type = typePart!.split(':')[1] as StopwordCode;
     const fmt = fmtRaw as ExportType;
 
     try {

@@ -3,12 +3,12 @@ import type { MyContext } from '@shared/types/SessionData';
 import format from '@utils/formatting';
 import constants from '@constants';
 import { InlineKeyboard } from 'grammy';
-import { BASE, typeLabel, type StopwordType } from './shared';
+import { BASE, typeLabel, type StopwordCode } from './shared';
 
 /**
  * Импорт стоп-слов из файла (инструкция + ожидание файла).
  */
-function importMenu(ctx: MyContext, type: StopwordType): Menu<InlineKeyboard> {
+function importMenu(ctx: MyContext, type: StopwordCode): Menu<InlineKeyboard> {
     const text = [
         ctx.t(`${BASE}.import.title`),
         ctx.t(`${BASE}.import.path`, { type: typeLabel(ctx, type) })
@@ -25,7 +25,7 @@ function importMenu(ctx: MyContext, type: StopwordType): Menu<InlineKeyboard> {
  * Выбор режима применения импорта (дозаписать / заменить).
  * Кнопка «Заменить» показывается только если есть текущие слова.
  */
-function importChoice(ctx: MyContext, type: StopwordType, count: number, currentCount: number): Menu<InlineKeyboard> {
+function importChoice(ctx: MyContext, type: StopwordCode, count: number, currentCount: number): Menu<InlineKeyboard> {
     const text = [
         ctx.t(`${BASE}.import.choice.title`, { count }),
         ctx.t(`${BASE}.import.choice.path`, { type: typeLabel(ctx, type) })
@@ -46,7 +46,7 @@ function importChoice(ctx: MyContext, type: StopwordType, count: number, current
 /**
  * Меню «Не удалось распознать файл».
  */
-function importInvalid(ctx: MyContext, type: StopwordType, reason: string): Menu<InlineKeyboard> {
+function importInvalid(ctx: MyContext, type: StopwordCode, reason: string): Menu<InlineKeyboard> {
     const reasonKey = `${BASE}.import.invalid.${reason}`;
     const reasonTitle = ctx.t(reasonKey);
     const title = reasonTitle === reasonKey ? ctx.t(`${BASE}.import.invalid.title`) : reasonTitle;

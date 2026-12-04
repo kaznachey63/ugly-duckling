@@ -2,12 +2,12 @@ import type { Menu } from '@shared/types/Menu';
 import type { MyContext } from '@shared/types/SessionData';
 import format from '@utils/formatting';
 import { InlineKeyboard } from 'grammy';
-import { BASE, typeLabel, type StopwordType } from './shared';
+import { BASE, typeLabel, type StopwordCode } from './shared';
 
 /**
  * Результат операции (очистка / применение импорта).
  */
-function result(ctx: MyContext, type: StopwordType, success: boolean): Menu<InlineKeyboard> {
+function result(ctx: MyContext, type: StopwordCode, success: boolean): Menu<InlineKeyboard> {
     const text = [
         success
             ? ctx.t(`${BASE}.result.success`, { type: typeLabel(ctx, type) })

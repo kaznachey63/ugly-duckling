@@ -1,12 +1,12 @@
 import type { MyContext } from '@shared/types/SessionData';
+import type { StopwordCode } from '@shared/types/StopwordCode';
 import menuStopwords from "@menus/modules/commands/panel/data/chat/stopwords";
 import { Composer } from "grammy";
+import { editOrReply } from './helpers';
 import createComposer from './create';
 import clearComposer from './clear';
 import exportComposer from './export';
 import viewComposer from './view';
-
-type StopwordType = 'include' | 'blacklist';
 
 const stopwordsComposer = new Composer<MyContext>();
 
@@ -14,35 +14,15 @@ const stopwordsComposer = new Composer<MyContext>();
  * Меню стоп-слов (выбор типа)
  */
 stopwordsComposer.callbackQuery("stopwordsMenu", async (ctx: MyContext) => {
-    const menu = menuStopwords.main(ctx);
-    await ctx.editMessageText(menu.text, {
-        parse_mode: "MarkdownV2",
-        reply_markup: menu.keyboard
-    });
+    await editOrReply(ctx, menuStopwords.main(ctx));
 });
 
 /**
  * Меню конкретного типа стоп-слов
  */
 stopwordsComposer.callbackQuery(/^stopwordsType:(include|blacklist)$/, async (ctx: MyContext) => {
-    const type = ctx.callbackQuery!.data!.split(':')[1] as StopwordType;
-    const menu = menuStopwords.type(ctx, type);
-    await ctx.editMessageText(menu.text, {
-        parse_mode: "MarkdownV2",
-        reply_markup: menu.keyboard
-    });
-});
-
-/**
- * Выбор способа создания стоп-слов
- */
-stopwordsComposer.callbackQuery(/^stopwordsCreate:(include|blacklist)$/, async (ctx: MyContext) => {
-    const type = ctx.callbackQuery!.data!.split(':')[1] as StopwordType;
-    const menu = menuStopwords.create(ctx, type);
-    await ctx.editMessageText(menu.text, {
-        parse_mode: "MarkdownV2",
-        reply_markup: menu.keyboard
-    });
+    const type = ctx.callbackQuery!.data!.split(':')[1] as StopwordCode;
+    await editOrReply(ctx, menuStopwords.type(ctx, type));
 });
 
 stopwordsComposer.use(createComposer);

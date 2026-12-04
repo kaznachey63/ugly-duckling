@@ -2,7 +2,7 @@ import type { Menu } from '@shared/types/Menu';
 import type { MyContext } from '@shared/types/SessionData';
 import format from '@utils/formatting';
 import { InlineKeyboard } from 'grammy';
-import { BASE, typeLabel, type StopwordType } from './shared';
+import { BASE, typeLabel, type StopwordCode } from './shared';
 
 /**
  * Главное меню выбора типа стоп-слова.
@@ -24,7 +24,7 @@ function main(ctx: MyContext): Menu<InlineKeyboard> {
 /**
  * Меню конкретного типа стоп-слова.
  */
-function type(ctx: MyContext, type: StopwordType): Menu<InlineKeyboard> {
+function type(ctx: MyContext, type: StopwordCode): Menu<InlineKeyboard> {
     const label = typeLabel(ctx, type);
 
     const text = [

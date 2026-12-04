@@ -3,12 +3,12 @@ import type { MyContext } from '@shared/types/SessionData';
 import format from '@utils/formatting';
 import constants from '@constants';
 import { InlineKeyboard } from 'grammy';
-import { BASE, typeLabel, type StopwordType } from './shared';
+import { BASE, typeLabel, type StopwordCode } from './shared';
 
 /**
  * Просмотр стоп-слов с пагинацией (perPage слов на страницу).
  */
-function view(ctx: MyContext, type: StopwordType, words: string[], page: number): Menu<InlineKeyboard> {
+function view(ctx: MyContext, type: StopwordCode, words: string[], page: number): Menu<InlineKeyboard> {
     const perPage = constants.chat.perPage;
     const totalPages = Math.max(1, Math.ceil(words.length / perPage));
     const current = Math.min(Math.max(0, page), totalPages - 1);
@@ -51,7 +51,7 @@ function view(ctx: MyContext, type: StopwordType, words: string[], page: number)
 /**
  * Сетка страниц для быстрого перехода.
  */
-function pages(ctx: MyContext, type: StopwordType, words: string[], current: number): Menu<InlineKeyboard> {
+function pages(ctx: MyContext, type: StopwordCode, words: string[], current: number): Menu<InlineKeyboard> {
     const perPage = constants.chat.perPage;
     const totalPages = Math.max(1, Math.ceil(words.length / perPage));
 
