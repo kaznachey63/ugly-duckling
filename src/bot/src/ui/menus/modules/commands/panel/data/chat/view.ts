@@ -26,18 +26,22 @@ function main(ctx: MyContext, chats: Chat[], page: number): Menu<InlineKeyboard>
         keyboard.url(chat.title!, chat.link!).row();
     }
 
-    // === ПАГИНАЦИЯ ===
-    const paginationLabel = `${current + 1}/${totalPages}`;
-    const paginationCb = `viewChatsGrid:${current}`;
+    // === ПАГИНАЦИЯ (только если страниц больше одной) ===
+    if (totalPages > 1) {
+        const paginationLabel = `${current + 1}/${totalPages}`;
+        const paginationCb = `viewChatsGrid:${current}`;
 
-    if (current > 0) {
-        keyboard.text("⬅", `viewChatsPage:${current - 1}`);
+        if (current > 0) {
+            keyboard.text("⬅", `viewChatsPage:${current - 1}`);
+        }
+        keyboard.text(paginationLabel, paginationCb);
+        if (current < totalPages - 1) {
+            keyboard.text("➡", `viewChatsPage:${current + 1}`);
+        }
+        keyboard.row();
     }
-    keyboard.text(paginationLabel, paginationCb);
-    if (current < totalPages - 1) {
-        keyboard.text("➡", `viewChatsPage:${current + 1}`);
-    }
-    keyboard.row().text(ctx.t("utils.shared.buttons.back"), "mainChat");
+
+    keyboard.text(ctx.t("utils.shared.buttons.back"), "mainChat");
 
     return { text: format.escapeMarkdown(text), keyboard };
 }

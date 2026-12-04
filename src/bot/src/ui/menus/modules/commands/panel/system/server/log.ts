@@ -126,19 +126,22 @@ function buildLogPages(ctx: MyContext, log: string, logSort: LogSortType): strin
 function buildLogKeyboard(ctx: MyContext, page: number, totalPages: number, logSort: LogSortType): InlineKeyboard {
     const keyboard = new InlineKeyboard();
 
-    const row: any[] = [];
+    // === ПАГИНАЦИЯ (только если страниц больше одной) ===
+    if (totalPages > 1) {
+        const row: any[] = [];
 
-    if (page > 0) {
-        row.push(InlineKeyboard.text("⬅️", `logPage:${page - 1}`));
+        if (page > 0) {
+            row.push(InlineKeyboard.text("⬅️", `logPage:${page - 1}`));
+        }
+
+        row.push(InlineKeyboard.text(`${page + 1}/${totalPages}`, "logInfo"));
+
+        if (page < totalPages - 1) {
+            row.push(InlineKeyboard.text("➡️", `logPage:${page + 1}`));
+        }
+
+        keyboard.row(...row);
     }
-
-    row.push(InlineKeyboard.text(`${page + 1}/${totalPages}`, "logInfo"));
-
-    if (page < totalPages - 1) {
-        row.push(InlineKeyboard.text("➡️", `logPage:${page + 1}`));
-    }
-
-    keyboard.row(...row);
 
     keyboard.row().text(
         ctx.t("modules.commands.panel.system.server.process.control.log.sort", {
