@@ -51,6 +51,23 @@
 - Не хардкодь числа-лимиты — бери из `constants`.
 - Состояние — в `session.state` (единый источник), не дробить по разным местам.
 
+## TypeScript и типы (читать перед каждой правкой)
+- Флаги (tsconfig.base.json): `strict: true`; в bot добавлен `noUncheckedIndexedAccess: true`; также `verbatimModuleSyntax: true`, `isolatedModules: true`, `moduleDetection: force`.
+- `noUncheckedIndexedAccess`: `arr[i]` и деструктуризация `const [a, b] = arr` дают `T | undefined`. Либо дефолт (`const [, id = 0, page = 0] = rest.split('#').map(Number)`), либо `!`, либо guard. Пример — коммит `b07f9e1`.
+- `verbatimModuleSyntax`: типы импортируй только через `import type { ... }`; значения — обычным `import`.
+- `strict`: полная инициализация переменных/полей; не оставляй «частично» инициализированное.
+- Переменную не переприсваивай в другой тип, чем объявлено; если переприсвоил — верни исходный тип (частая причина падений CI).
+- Typecheck в WSL НЕ работает: `typescript@7` — нативный Windows-бинарник (`Unable to resolve platformPackageName`). `tsc`/build запускает пользователь на Windows. Компенсируй внимательным чтением.
+- Перед правкой символа: найди его тип (`@shared/types/DataBase`, `SessionData`) и все места переприсвоения; перечитай файл целиком после правки.
+
+## Грабли (уже наступали — не повторять)
+- Коллизия callback-префиксов: статистика `viewChats:` vs просмотр групп → переименовал в `viewChatsPage:`/`viewChatsGrid:`. Статистика: `viewChats:`/`statChatsPage:`/`statChatsGrid:`. Не плодить одинаковые префиксы.
+- Разделитель в callback-data — `:` (двоеточие), не `-`. Пример: `logPage:<n>`.
+- Сравнение дат — в `Europe/Moscow` (`constants.time.timeZone`), не UTC (`toISOString`), иначе «съезд» на день и ложный алерт.
+- `message is not modified` (400) — безобидно, глушить через `common.safeEdit`; реальные ошибки не трогать.
+- `stopword.type_id` → `stopword_type_id` (schema + repo).
+- Не хардкодить лимиты — брать из `constants` (напр. `constants.chat.perPage`).
+
 ## Текущая задача (этап A + B)
 
 ### A. Стоп-слова парсера → БД
