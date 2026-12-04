@@ -34,7 +34,7 @@ exportComposer.callbackQuery(/^stopwordsExportFile:(include|blacklist)-(pdf|word
         const words = await db.stopword.getByType(type);
         const data = words.join('\n');
 
-        let buffer!: Buffer<ArrayBufferLike> | Uint8Array<ArrayBufferLike>;
+        let buffer!: Buffer | Uint8Array;
         let fileName;
 
         switch (fmt) {

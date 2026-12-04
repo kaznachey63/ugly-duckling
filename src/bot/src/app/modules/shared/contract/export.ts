@@ -27,7 +27,7 @@ exportComposer.callbackQuery(/^mainExportContract#/, async (ctx: MyContext) => {
  */
 exportComposer.callbackQuery(/^exportContract#/, async (ctx: MyContext) => {   
     const exportType = ctx.callbackQuery?.data?.split(/-/)[1]! as ExportType;
-    let buffer!: Buffer<ArrayBufferLike> | Uint8Array<ArrayBufferLike>;
+    let buffer!: Buffer | Uint8Array;
 
     const contractData = dataForExport(ctx.session.contract);
     

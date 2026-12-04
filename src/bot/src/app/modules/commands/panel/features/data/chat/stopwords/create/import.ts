@@ -4,7 +4,7 @@ import type { StopwordCode } from '@shared/types/StopwordCode';
 import menuStopwords from "@menus/modules/commands/panel/data/chat/stopwords";
 import { Composer } from "grammy";
 import common from '@utils/common';
-import { editOrReply } from './helpers';
+import { editOrReply } from '../helpers';
 
 const importComposer = new Composer<MyContext>();
 
