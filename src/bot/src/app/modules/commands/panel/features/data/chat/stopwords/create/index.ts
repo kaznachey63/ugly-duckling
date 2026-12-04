@@ -13,6 +13,7 @@ const createComposer = new Composer<MyContext>();
  */
 createComposer.callbackQuery(/^stopwordsCreate:(include|blacklist)$/, async (ctx: MyContext) => {
     const type = ctx.callbackQuery!.data!.split(':')[1] as StopwordCode;
+    common.resetSessionStates(ctx.session);
     await editOrReply(ctx, menuStopwords.create(ctx, type));
 });
 
@@ -22,7 +23,6 @@ createComposer.callbackQuery(/^stopwordsCreate:(include|blacklist)$/, async (ctx
 createComposer.callbackQuery(/^stopwordsHand:(include|blacklist)$/, async (ctx: MyContext) => {
     const type = ctx.callbackQuery!.data!.split(':')[1] as StopwordCode;
     ctx.session.stopword.type = type;
-    common.resetSessionStates(ctx.session);
     ctx.session.state.addingStopword = true;
 
     await editOrReply(ctx, menuStopwords.hand(ctx, type));

@@ -2,6 +2,7 @@ import type { MyContext } from '@shared/types/SessionData';
 import type { StopwordCode } from '@shared/types/StopwordCode';
 import menuStopwords from "@menus/modules/commands/panel/data/chat/stopwords";
 import { Composer } from "grammy";
+import common from '@utils/common';
 import { editOrReply } from '../helpers';
 import createComposer from './create';
 import clearComposer from './clear';
@@ -22,6 +23,7 @@ stopwordsComposer.callbackQuery("stopwordsMenu", async (ctx: MyContext) => {
  */
 stopwordsComposer.callbackQuery(/^stopwordsType:(include|blacklist)$/, async (ctx: MyContext) => {
     const type = ctx.callbackQuery!.data!.split(':')[1] as StopwordCode;
+    common.resetSessionStates(ctx.session);
     await editOrReply(ctx, menuStopwords.type(ctx, type));
 });
 

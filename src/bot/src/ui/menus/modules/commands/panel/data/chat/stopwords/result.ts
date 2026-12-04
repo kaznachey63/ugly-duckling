@@ -16,7 +16,7 @@ function result(ctx: MyContext, type: StopwordCode, success: boolean): Menu<Inli
     ].join('\n\n');
 
     const keyboard = new InlineKeyboard()
-        .text(ctx.t("utils.shared.buttons.back"), `stopwordsType:${type}`);
+        .text(ctx.t("utils.shared.buttons.back"), "stopwordsMenu");
 
     return { text: format.escapeMarkdown(text), keyboard };
 }

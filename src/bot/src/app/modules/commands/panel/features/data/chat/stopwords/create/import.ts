@@ -3,7 +3,6 @@ import type { MyContext } from '@shared/types/SessionData';
 import type { StopwordCode } from '@shared/types/StopwordCode';
 import menuStopwords from "@menus/modules/commands/panel/data/chat/stopwords";
 import { Composer } from "grammy";
-import common from '@utils/common';
 import { editOrReply } from '../../helpers';
 
 const importComposer = new Composer<MyContext>();
@@ -15,7 +14,6 @@ importComposer.callbackQuery(/^stopwordsImport:(include|blacklist)$/, async (ctx
     const type = ctx.callbackQuery!.data!.split(':')[1] as StopwordCode;
     ctx.session.stopword.type = type;
     ctx.session.import = { items: [] };
-    common.resetSessionStates(ctx.session);
     ctx.session.state.importingStopword = true;
 
     await editOrReply(ctx, menuStopwords.importMenu(ctx, type));
