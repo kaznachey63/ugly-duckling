@@ -17,19 +17,6 @@
   - `86e4bc7` fix(bot): stop-words reset only on type/create, back to main from result, import/result texts
 - Индекс графа: `full`, генерация `2026-12-05T11:12:49Z`, 12 987 узлов / 16 394 рёбер, статус `ready`.
 
-## Этап A — Стоп-слова парсера → БД (выполнено)
-- `src/shared/db/repositories/stopword.ts` — `get`, `getByType`, `insert`, `clear`,
-  `clearByType`, `insertByType`; зарегистрирован в `src/shared/db/index.ts`.
-- `src/parser/src/utils.ts` — фильтрация чатов через `db.stopword.getByType('include'|'blacklist')`.
-- `src/parser/src/maps.ts` — удалён.
-- Сид слов в БД — выполняет пользователь (SQL в `current-task.md`).
-
-## Этап B — Раздел «Группы» + меню стоп-слов (`panel/data/chat`) (выполнено)
-- Меню: `src/bot/src/ui/menus/modules/commands/panel/data/chat/` — `main.ts` (Обновить / Очистить / Стоп-слова / Просмотреть, если chats>0 / Назад), `view.ts` (просмотр чатов, пагинация 5/стр, url-кнопки title→link, ⬅/➡, `n/total` → сетка), `clear.ts`, `reupload.ts`.
-- Стоп-слова — полноценная подпапка `stopwords/` (не заглушки): `index.ts`/`main.ts` (тип: Включённые / Исключённые), `view.ts` (просмотр слов с пагинацией), `create.ts`, `import.ts`, `export.ts`, `result.ts`, `shared.ts` (`StopwordCode`, `BASE`, `typeLabel`).
-- Хендлеры: `src/bot/src/app/modules/commands/panel/data/chat/` (`index.ts`, `helpers.ts`, `clear.ts`, `reupload.ts`, `stopwords/`, `view/`).
-- `ru.json` — подписи/пути новых экранов (только ru).
-
 ## Недавние фиксы (bot)
 - Сброс стоп-слов только на type/create; навигация «назад» из result; тексты import/result.
 - Скрытие пагинации `1/1` (messages/logs/groups); восклицательный знак в result стоп-слов.
