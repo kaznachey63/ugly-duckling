@@ -11,3 +11,10 @@ export const BASE = "modules.commands.panel.data.chat.stopwords";
 export function typeLabel(ctx: MyContext, type: StopwordCode): string {
     return ctx.t(`${BASE}.types.${type}`);
 }
+
+/**
+ * Метка типа стоп-слова в родительном падеже (для «нет!»).
+ */
+export function typeLabelGen(ctx: MyContext, type: StopwordCode): string {
+    return ctx.t(`${BASE}.typesGen.${type}`);
+}
