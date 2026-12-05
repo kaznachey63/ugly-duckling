@@ -22,6 +22,9 @@ export interface SessionData {
     };
     stopword: {
         type: 'include' | 'blacklist';
+        id: number;
+        word: string;
+        page: number;
     };
     pendingText: {
         caption: string;
@@ -45,6 +48,7 @@ export interface SessionData {
         importingSchedule: boolean;
         addingStopword: boolean;
         importingStopword: boolean;
+        updatingStopword: boolean;
     };
     server: {
         processType: ProcessType;

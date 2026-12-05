@@ -41,7 +41,10 @@ function createDefaultSession(): SessionData {
             items: []
         },
         stopword: {
-            type: "include"
+            type: "include",
+            id: 0,
+            word: "",
+            page: 0
         },
         pendingText: null,
         sendout: {
@@ -148,6 +151,7 @@ function createDefaultSession(): SessionData {
             importingSchedule: false,
             addingStopword: false,
             importingStopword: false,
+            updatingStopword: false,
         },
         server: {
             processName: "",

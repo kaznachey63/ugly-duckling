@@ -99,9 +99,84 @@ async function insertByType(type: 'include' | 'blacklist', words: string[]) {
     });
 }
 
+/**
+ * Получение стоп-слов с id по типу (include | blacklist)
+ */
+async function getWordsWithIds(type: 'include' | 'blacklist'): Promise<{ id: number; word: string }[]> {
+    try {
+        return await prisma.stopword.findMany({
+            where: {
+                stopword_type: {
+                    code: type
+                }
+            },
+            select: {
+                id: true,
+                word: true
+            }
+        });
+    } catch (error) {
+        console.error("Ошибка при получении стоп-слов с id", error);
+        return [];
+    }
+}
+
+/**
+ * Получение стоп-слова по id
+ */
+async function getById(id: number): Promise<Stopword | undefined> {
+    try {
+        return await prisma.stopword.findFirst({
+            where: {
+                id
+            }
+        });
+    } catch (error) {
+        console.error("Ошибка при получении стоп-слова по id", error);
+        return undefined;
+    }
+}
+
+/**
+ * Обновление слова (in-place, без изменения позиции)
+ */
+async function update(id: number, word: string): Promise<void> {
+    try {
+        await prisma.stopword.update({
+            where: {
+                id
+            },
+            data: {
+                word
+            }
+        });
+    } catch (error) {
+        console.error("Ошибка при обновлении стоп-слова", error);
+    }
+}
+
+/**
+ * Удаление стоп-слова по id
+ */
+async function remove(id: number): Promise<void> {
+    try {
+        await prisma.stopword.delete({
+            where: {
+                id
+            }
+        });
+    } catch (error) {
+        console.error("Ошибка при удалении стоп-слова", error);
+    }
+}
+
 export default {
     get,
     getByType,
+    getWordsWithIds,
+    getById,
+    update,
+    remove,
     insert,
     clear,
     clearByType,

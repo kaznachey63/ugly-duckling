@@ -16,6 +16,7 @@ import passingAuthorization from './passingAuthorization';
 import { importingMessage, importingSchedule } from './importing';
 import addingStopword from './addingStopword';
 import importingStopword from './importingStopword';
+import updatingStopword from './updatingStopword';
 
 const stateHandlers: Record<string, (ctx: MyContext) => Promise<void>> = {
     addingIdea,
@@ -35,6 +36,7 @@ const stateHandlers: Record<string, (ctx: MyContext) => Promise<void>> = {
     importingSchedule,
     addingStopword,
     importingStopword,
+    updatingStopword,
 };
 
 export default async function dispatchState(ctx: MyContext) {

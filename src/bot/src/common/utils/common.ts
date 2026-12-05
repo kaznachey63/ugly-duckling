@@ -24,6 +24,7 @@ function resetSessionStates(session: SessionData) {
     session.state.importingSchedule = false;
     session.state.addingStopword = false;
     session.state.importingStopword = false;
+    session.state.updatingStopword = false;
     session.import = { items: [] };
     session.pendingText = null;
 }

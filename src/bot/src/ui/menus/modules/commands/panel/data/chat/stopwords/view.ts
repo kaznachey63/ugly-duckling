@@ -8,7 +8,7 @@ import { BASE, typeLabel, type StopwordCode } from './shared';
 /**
  * Просмотр стоп-слов с пагинацией (perPage слов на страницу).
  */
-function view(ctx: MyContext, type: StopwordCode, words: string[], page: number): Menu<InlineKeyboard> {
+function view(ctx: MyContext, type: StopwordCode, words: { id: number; word: string }[], page: number): Menu<InlineKeyboard> {
     const perPage = constants.chat.perPage;
     const totalPages = Math.max(1, Math.ceil(words.length / perPage));
     const current = Math.min(Math.max(0, page), totalPages - 1);
@@ -22,9 +22,8 @@ function view(ctx: MyContext, type: StopwordCode, words: string[], page: number)
 
     const keyboard = new InlineKeyboard();
 
-    slice.forEach((word, i) => {
-        const index = current * perPage + i;
-        keyboard.text(word, `stopwordsWord:${type}:${index}`).row();
+    slice.forEach(({ id, word }) => {
+        keyboard.text(word, `stopwordsWord:${type}:${id}`).row();
     });
 
     // === ПАГИНАЦИЯ (только если страниц больше одной) ===
@@ -51,7 +50,7 @@ function view(ctx: MyContext, type: StopwordCode, words: string[], page: number)
 /**
  * Сетка страниц для быстрого перехода.
  */
-function pages(ctx: MyContext, type: StopwordCode, words: string[], current: number): Menu<InlineKeyboard> {
+function pages(ctx: MyContext, type: StopwordCode, words: { id: number; word: string }[], current: number): Menu<InlineKeyboard> {
     const perPage = constants.chat.perPage;
     const totalPages = Math.max(1, Math.ceil(words.length / perPage));
 
@@ -72,7 +71,93 @@ function pages(ctx: MyContext, type: StopwordCode, words: string[], current: num
     return { text: format.escapeMarkdown(text), keyboard };
 }
 
+/**
+ * Выбранное слово: выбор действия (изменить / удалить).
+ */
+function updateOrRemove(ctx: MyContext, type: StopwordCode, word: string, id: number, page: number): Menu<InlineKeyboard> {
+    const text = [
+        ctx.t(`${BASE}.view.updateOrRemove.title`, { word }),
+        ctx.t(`${BASE}.view.updateOrRemove.path`, { type: typeLabel(ctx, type) })
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t("utils.shared.buttons.update"), `updateStopword:${type}#${id}`)
+        .text(ctx.t("utils.shared.buttons.remove"), `removeStopword:${type}#${id}`).style("danger").row()
+        .text(ctx.t("utils.shared.buttons.back"), `stopwordsView:${type}:${page}`);
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
+/**
+ * Экран изменения слова (ожидание ввода).
+ */
+function update(ctx: MyContext, type: StopwordCode, word: string, id: number): Menu<InlineKeyboard> {
+    const text = [
+        ctx.t(`${BASE}.view.update.title`, { word }),
+        ctx.t(`${BASE}.view.update.path`, { type: typeLabel(ctx, type) })
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t("utils.shared.buttons.back"), `stopwordsWord:${type}:${id}`);
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
+/**
+ * Результат удаления слова.
+ */
+function remove(ctx: MyContext, type: StopwordCode, success: boolean, page: number): Menu<InlineKeyboard> {
+    const text = [
+        success
+            ? ctx.t(`${BASE}.view.remove.success`)
+            : ctx.t(`${BASE}.view.remove.error`),
+        ctx.t(`${BASE}.view.remove.path`, { type: typeLabel(ctx, type) })
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t("utils.shared.buttons.back"), `stopwordsView:${type}:${page}`);
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
+/**
+ * Результат изменения слова (успех).
+ */
+function updateResult(ctx: MyContext, type: StopwordCode, success: boolean, page: number): Menu<InlineKeyboard> {
+    const text = [
+        success
+            ? ctx.t(`${BASE}.view.update.success`)
+            : ctx.t(`${BASE}.view.update.error`),
+        ctx.t(`${BASE}.view.update.path`, { type: typeLabel(ctx, type) })
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t("utils.shared.buttons.back"), `stopwordsView:${type}:${page}`);
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
+/**
+ * Ошибка ввода при изменении слова.
+ */
+function updateError(ctx: MyContext, type: StopwordCode, page: number): Menu<InlineKeyboard> {
+    const text = [
+        ctx.t(`${BASE}.view.update.invalid`),
+        ctx.t(`${BASE}.view.update.path`, { type: typeLabel(ctx, type) })
+    ].join('\n\n');
+
+    const keyboard = new InlineKeyboard()
+        .text(ctx.t("utils.shared.buttons.back"), `stopwordsView:${type}:${page}`);
+
+    return { text: format.escapeMarkdown(text), keyboard };
+}
+
 export default {
     view,
-    pages
+    pages,
+    updateOrRemove,
+    update,
+    remove,
+    updateResult,
+    updateError
 };
