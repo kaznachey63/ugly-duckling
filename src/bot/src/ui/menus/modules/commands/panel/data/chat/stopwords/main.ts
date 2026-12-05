@@ -29,8 +29,9 @@ function type(ctx: MyContext, type: StopwordCode, count: number): Menu<InlineKey
 
     const text = [
         ctx.t(`${BASE}.type.title`, { type: label }),
-        ctx.t(`${BASE}.type.path`, { type: label })
-    ].join('\n\n');
+        ctx.t(`${BASE}.type.path`, { type: label }),
+        ...(count === 0 ? [ctx.t(`${BASE}.type.empty`)] : [])
+    ].filter(Boolean).join('\n\n');
 
     const keyboard = new InlineKeyboard()
         .text(ctx.t("utils.shared.buttons.create"), `stopwordsCreate:${type}`).style("success");

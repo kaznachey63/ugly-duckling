@@ -75,38 +75,38 @@ function pages(ctx: MyContext, type: StopwordCode, words: { id: number; word: st
  * Выбранное слово: выбор действия (изменить / удалить).
  */
 function updateOrRemove(ctx: MyContext, type: StopwordCode, word: string, id: number, page: number): Menu<InlineKeyboard> {
-    const text = [
-        ctx.t(`${BASE}.view.updateOrRemove.title`, { word }),
-        ctx.t(`${BASE}.view.updateOrRemove.path`, { type: typeLabel(ctx, type) })
-    ].join('\n\n');
+    const safeTitle = format.escapeMarkdown(ctx.t(`${BASE}.view.updateOrRemove.title`));
+    const safePath = format.escapeMarkdown(ctx.t(`${BASE}.view.updateOrRemove.path`, { type: typeLabel(ctx, type) }));
+
+    const text = `${safeTitle}\n\`\`\`\n${word}\n\`\`\`\n\n${safePath}`;
 
     const keyboard = new InlineKeyboard()
         .text(ctx.t("utils.shared.buttons.update"), `updateStopword:${type}#${id}`)
         .text(ctx.t("utils.shared.buttons.remove"), `removeStopword:${type}#${id}`).style("danger").row()
         .text(ctx.t("utils.shared.buttons.back"), `stopwordsView:${type}:${page}`);
 
-    return { text: format.escapeMarkdown(text), keyboard };
+    return { text, keyboard };
 }
 
 /**
  * Экран изменения слова (ожидание ввода).
  */
 function update(ctx: MyContext, type: StopwordCode, word: string, id: number): Menu<InlineKeyboard> {
-    const text = [
-        ctx.t(`${BASE}.view.update.title`, { word }),
-        ctx.t(`${BASE}.view.update.path`, { type: typeLabel(ctx, type) })
-    ].join('\n\n');
+    const safeTitle = format.escapeMarkdown(ctx.t(`${BASE}.view.update.title`, { type: typeLabel(ctx, type) }));
+    const safePath = format.escapeMarkdown(ctx.t(`${BASE}.view.update.path`, { type: typeLabel(ctx, type) }));
+
+    const text = `${safeTitle}\n\`\`\`\n${word}\n\`\`\`\n\n${safePath}`;
 
     const keyboard = new InlineKeyboard()
         .text(ctx.t("utils.shared.buttons.back"), `stopwordsWord:${type}:${id}`);
 
-    return { text: format.escapeMarkdown(text), keyboard };
+    return { text, keyboard };
 }
 
 /**
  * Результат удаления слова.
  */
-function remove(ctx: MyContext, type: StopwordCode, success: boolean, page: number): Menu<InlineKeyboard> {
+function remove(ctx: MyContext, type: StopwordCode, success: boolean, page: number, last: boolean): Menu<InlineKeyboard> {
     const text = [
         success
             ? ctx.t(`${BASE}.view.remove.success`)
@@ -114,8 +114,10 @@ function remove(ctx: MyContext, type: StopwordCode, success: boolean, page: numb
         ctx.t(`${BASE}.view.remove.path`, { type: typeLabel(ctx, type) })
     ].join('\n\n');
 
+    const back = last ? `stopwordsType:${type}` : `stopwordsView:${type}:${page}`;
+
     const keyboard = new InlineKeyboard()
-        .text(ctx.t("utils.shared.buttons.back"), `stopwordsView:${type}:${page}`);
+        .text(ctx.t("utils.shared.buttons.back"), back);
 
     return { text: format.escapeMarkdown(text), keyboard };
 }

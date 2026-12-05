@@ -67,7 +67,9 @@ viewComposer.callbackQuery(/^removeStopword:(include|blacklist)#(\d+)$/, async (
     const type = data.split(/[:#]/)[1] as StopwordCode;
     const id = Number(data.split(/#/)[1] ?? 0);
     await db.stopword.remove(id);
-    await editOrReply(ctx, menuStopwords.remove(ctx, type, true, ctx.session.stopword.page));
+    const remaining = await db.stopword.getWordsWithIds(type);
+    const last = remaining.length === 0;
+    await editOrReply(ctx, menuStopwords.remove(ctx, type, true, ctx.session.stopword.page, last));
 });
 
 export default viewComposer;
