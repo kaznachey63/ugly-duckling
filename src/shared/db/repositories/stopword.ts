@@ -126,11 +126,11 @@ async function getWordsWithIds(type: 'include' | 'blacklist'): Promise<{ id: num
  */
 async function getById(id: number): Promise<Stopword | undefined> {
     try {
-        return await prisma.stopword.findFirst({
+        return (await prisma.stopword.findFirst({
             where: {
                 id
             }
-        });
+        })) ?? undefined;
     } catch (error) {
         console.error("Ошибка при получении стоп-слова по id", error);
         return undefined;
