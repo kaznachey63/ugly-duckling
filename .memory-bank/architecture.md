@@ -2,7 +2,7 @@
 
 Живая карта модулей, паттернов и БД. Источник структурных фактов — граф `codebase-memory-mcp`
 (проект `mnt-c-Users-kaznachey-Desktop-develop-telegram-projects-ugly-duckling`, генерация
-`2026-12-05T09:20:52Z`, режим `full`, 12 970 узлов / 16 336 рёбер, 282 файла, 2 языка: TypeScript + YAML).
+`2026-12-05T11:12:49Z`, режим `full`, 12 987 узлов / 16 394 ребра, 285 файлов, 2 языка: TypeScript + YAML).
 
 ## 1. Монорепо (pnpm workspace, 5 пакетов)
 

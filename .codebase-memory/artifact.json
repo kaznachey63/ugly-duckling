@@ -1,11 +1,11 @@
 {
     "schema_version": 2,
-    "commit": "c3a4dad065d68ef9825d9b8a0bd8f0d3e52b89ab",
-    "indexed_at": "2026-12-05T11:09:26Z",
+    "commit": "3e03f52ca6520b7614b16cce1f2851642e1170d0",
+    "indexed_at": "2026-12-05T11:18:22Z",
     "project": "mnt-c-Users-kaznachey-Desktop-develop-telegram-projects-ugly-duckling",
-    "nodes": 12992,
-    "edges": 16401,
+    "nodes": 12989,
+    "edges": 16399,
     "original_size": 37879808,
-    "compressed_size": 2007019,
+    "compressed_size": 1998040,
     "compression_level": 3
 }
